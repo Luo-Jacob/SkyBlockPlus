@@ -28,7 +28,7 @@ public class OneBotWebhookServer {
     private static final Pattern RAW_MSG_PATTERN = Pattern.compile("\"raw_message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
     private static final Pattern TEXT_MSG_PATTERN = Pattern.compile("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
     private static final Pattern SEGMENT_TEXT_PATTERN = Pattern.compile("\"text\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
-    private static final Pattern BIND_CMD_PATTERN = Pattern.compile("(?:[/#!]?(?:绑定|bind)\\s*)(\\d{6})", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BIND_CMD_PATTERN = Pattern.compile("(?:[/#!]?(?:绑定|bind)[\\s\\u3000:：]*)(\\d{6})", Pattern.CASE_INSENSITIVE);
     private static final Pattern BARE_CODE_PATTERN = Pattern.compile("^(\\d{6})$");
 
     private final ConfigManager config;
@@ -55,7 +55,7 @@ public class OneBotWebhookServer {
         try {
             String path = config.getQqHttpPath().startsWith("/") ? config.getQqHttpPath() : "/" + config.getQqHttpPath();
             server = HttpServer.create(new InetSocketAddress(config.getQqHttpHost(), config.getQqHttpPort()), 0);
-            server.createContext(path, this::handleEvent);
+            server.createContext("/", this::handleEvent);
             server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
             server.start();
             this.running = true;
@@ -152,9 +152,16 @@ public class OneBotWebhookServer {
                     }
                     sendGroupReply(groupId, "[CQ:at,qq=" + userId + "] " + result.message());
                 } else {
-                    lastEventSummary = "group=" + groupId + " qq=" + userId + " no_code";
+                    lastEventSummary = "group=" + groupId + " qq=" + userId + " text=" + msg + " no_code";
+                    if (config.isQqDebugLog()) {
+                        logger.info("[QQ-Bind] Group message had no valid 6-digit code: " + lastEventSummary);
+                    }
                 }
+            } else if (config.isQqDebugLog()) {
+                logger.info("[QQ-Bind] Group event missing group_id or user_id: " + body.substring(0, Math.min(200, body.length())));
             }
+        } else if (config.isQqDebugLog() && !body.contains("\"meta_event\"")) {
+            logger.info("[QQ-Bind] Received non-group OneBot event: " + body.substring(0, Math.min(200, body.length())));
         }
         respond(exchange, 200, "{\"status\":\"ok\"}");
     }

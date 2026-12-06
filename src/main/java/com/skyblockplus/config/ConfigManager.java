@@ -61,7 +61,7 @@ public class ConfigManager {
     public int getQqCodeExpireSeconds() { return Math.max(60, config.getInt("qq-bind.code-expire-seconds", 600)); }
     public int getMaxAccountsPerQq() { return Math.max(1, config.getInt("qq-bind.max-accounts-per-qq", 2)); }
     public boolean isQqDebugLog() { return config.getBoolean("qq-bind.debug-log", true); }
-    public String getQqHttpHost() { return config.getString("qq-bind.http-host", "127.0.0.1"); }
+    public String getQqHttpHost() { return config.getString("qq-bind.http-host", "0.0.0.0"); }
     public int getQqHttpPort() { return config.getInt("qq-bind.http-port", 28080); }
     public String getQqHttpPath() { return config.getString("qq-bind.http-path", "/onebot/event"); }
     public String getQqHttpSecret() { return config.getString("qq-bind.http-secret", ""); }

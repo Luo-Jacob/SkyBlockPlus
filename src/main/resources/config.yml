@@ -36,8 +36,8 @@ qq-bind:
   code-expire-seconds: 600
   max-accounts-per-qq: 2
   debug-log: true
-  # Built-in OneBot v11 HTTP Webhook (compatible with NapCatQQ / Lagrange.OneBot / LLOneBot)
-  http-host: "127.0.0.1"
+  # Built-in OneBot v11 HTTP Webhook (compatible with LuckyLilliaBot / Lagrange / NapCat)
+  http-host: "0.0.0.0"
   http-port: 28080
   http-path: "/onebot/event"
   http-secret: ""

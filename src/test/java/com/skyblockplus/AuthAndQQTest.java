@@ -80,12 +80,15 @@ class AuthAndQQTest {
         assertEquals("778899", extractedArr);
         assertEquals("778899", OneBotWebhookServer.extractBindCode(extractedArr, "778899"::equals));
         assertNull(OneBotWebhookServer.extractBindCode(extractedArr, c -> false));
+        assertEquals("123456", OneBotWebhookServer.extractBindCode("绑定：123456", c -> false));
+        assertEquals("654321", OneBotWebhookServer.extractBindCode("绑定:654321", c -> false));
 
         try (var in = getClass().getResourceAsStream("/config.yml")) {
             assertNotNull(in);
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
             assertEquals(1139200529L, yaml.getLong("qq-bind.group-id"));
             assertEquals("1139200529", yaml.getString("qq-bind.group-display"));
+            assertEquals("0.0.0.0", yaml.getString("qq-bind.http-host"));
             assertTrue(yaml.getBoolean("lobby.auto-build-on-startup"));
             assertEquals("skyblock_lobby", yaml.getString("lobby.world"));
             assertTrue(yaml.getBoolean("pvp-arena.auto-build-on-startup"));
