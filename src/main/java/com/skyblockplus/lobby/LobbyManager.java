@@ -75,7 +75,12 @@ public class LobbyManager implements Listener {
     }
 
     public void setLobby(Player admin) {
-        Location loc = admin.getLocation().clone();
+        saveLobbySpawn(admin.getLocation());
+        lang.sendMessage(admin, "messages.lobby-set");
+    }
+
+    public void saveLobbySpawn(Location source) {
+        Location loc = source.clone();
         this.lobbySpawn = loc;
         String val = loc.getWorld().getName() + ";" + loc.getX() + ";" + loc.getY() + ";"
                 + loc.getZ() + ";" + loc.getYaw() + ";" + loc.getPitch();
@@ -85,7 +90,64 @@ public class LobbyManager implements Listener {
             ps.executeUpdate();
         } catch (SQLException ignored) {
         }
-        lang.sendMessage(admin, "messages.lobby-set");
+        if (loc.getWorld() != null) {
+            loc.getWorld().setSpawnLocation(loc);
+        }
+    }
+
+    public void ensureBuiltOnStartup() {
+        boolean alreadyBuilt = hasMetaFlag("lobby_built");
+        if (alreadyBuilt || !config.isLobbyAutoBuildOnStartup()) {
+            Location current = getLobbySpawn();
+            if (current != null && current.getWorld() != null) {
+                current.getWorld().setSpawnLocation(current);
+            }
+            return;
+        }
+        World w = Bukkit.getWorld(config.getLobbyWorld());
+        if (w == null && !Bukkit.getWorlds().isEmpty()) {
+            w = Bukkit.getWorlds().get(0);
+        }
+        if (w == null) return;
+
+        Location center = new Location(w, config.getLobbyX(), config.getLobbyY(), config.getLobbyZ(),
+                config.getLobbyYaw(), config.getLobbyPitch());
+        Location spawn = PresetMapBuilder.buildLobby(center);
+        saveLobbySpawn(spawn);
+        setMetaFlag("lobby_built");
+
+        if (plugin.getNpcManager() != null && plugin.getNpcManager().listNpcs().isEmpty()) {
+            int cx = center.getBlockX();
+            int cy = center.getBlockY();
+            int cz = center.getBlockZ();
+            plugin.getNpcManager().createNpc(new Location(w, cx + 6.5, cy + 1.5, cz + 6.5, 135f, 0f), NpcType.CREATE_ISLAND, null);
+            plugin.getNpcManager().createNpc(new Location(w, cx - 6.5, cy + 1.5, cz + 6.5, -135f, 0f), NpcType.HUB, null);
+            plugin.getNpcManager().createNpc(new Location(w, cx + 6.5, cy + 1.5, cz - 6.5, 45f, 0f), NpcType.MARKET, null);
+            plugin.getNpcManager().createNpc(new Location(w, cx - 6.5, cy + 1.5, cz - 6.5, -45f, 0f), NpcType.PVP_ARENA, null);
+        }
+        plugin.getLogger().info("Auto-built preset Sanctuary Lobby in primary world '" + w.getName()
+                + "' at " + spawn.getBlockX() + "," + spawn.getBlockY() + "," + spawn.getBlockZ());
+    }
+
+    private boolean hasMetaFlag(String key) {
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT meta_value FROM server_meta WHERE meta_key=?")) {
+            ps.setString(1, key);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ignored) {
+            return false;
+        }
+    }
+
+    private void setMetaFlag(String key) {
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "INSERT OR REPLACE INTO server_meta (meta_key, meta_value) VALUES (?, '1')")) {
+            ps.setString(1, key);
+            ps.executeUpdate();
+        } catch (SQLException ignored) {
+        }
     }
 
     public void teleportLobby(Player player) {

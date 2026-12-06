@@ -54,10 +54,11 @@ public class ConfigManager {
     public boolean isQqBindEnabled() { return config.getBoolean("qq-bind.enabled", true); }
     public boolean isQqBindOfflineOnly() { return config.getBoolean("qq-bind.offline-only", true); }
     public boolean isQqBypassOps() { return config.getBoolean("qq-bind.bypass-ops", true); }
-    public long getQqGroupId() { return config.getLong("qq-bind.group-id", 123456789L); }
-    public String getQqGroupDisplay() { return config.getString("qq-bind.group-display", "123456789"); }
+    public long getQqGroupId() { return config.getLong("qq-bind.group-id", 1139200529L); }
+    public String getQqGroupDisplay() { return config.getString("qq-bind.group-display", "1139200529"); }
     public int getQqCodeExpireSeconds() { return Math.max(60, config.getInt("qq-bind.code-expire-seconds", 600)); }
     public int getMaxAccountsPerQq() { return Math.max(1, config.getInt("qq-bind.max-accounts-per-qq", 2)); }
+    public boolean isQqDebugLog() { return config.getBoolean("qq-bind.debug-log", true); }
     public String getQqHttpHost() { return config.getString("qq-bind.http-host", "127.0.0.1"); }
     public int getQqHttpPort() { return config.getInt("qq-bind.http-port", 28080); }
     public String getQqHttpPath() { return config.getString("qq-bind.http-path", "/onebot/event"); }
@@ -68,12 +69,13 @@ public class ConfigManager {
     // Lobby
     public String getLobbyWorld() { return config.getString("lobby.world", "world"); }
     public double getLobbyX() { return config.getDouble("lobby.x", 0.5); }
-    public double getLobbyY() { return config.getDouble("lobby.y", 100.0); }
+    public double getLobbyY() { return config.getDouble("lobby.y", 120.0); }
     public double getLobbyZ() { return config.getDouble("lobby.z", 0.5); }
     public float getLobbyYaw() { return (float) config.getDouble("lobby.yaw", 0.0); }
     public float getLobbyPitch() { return (float) config.getDouble("lobby.pitch", 0.0); }
     public int getLobbyProtectRadius() { return Math.max(0, config.getInt("lobby.protect-radius", 64)); }
     public boolean isLobbyTeleportFirstJoin() { return config.getBoolean("lobby.teleport-first-join", true); }
+    public boolean isLobbyAutoBuildOnStartup() { return config.getBoolean("lobby.auto-build-on-startup", true); }
 
     // Worlds
     public String getOverworldName() { return config.getString("worlds.overworld", "skyblock_world"); }
@@ -110,6 +112,9 @@ public class ConfigManager {
 
     // PvP Arena
     public boolean isPvpArenaEnabled() { return config.getBoolean("pvp-arena.enabled", true); }
+    public boolean isPvpAutoBuildOnStartup() { return config.getBoolean("pvp-arena.auto-build-on-startup", true); }
+    public int getPvpOffsetX() { return config.getInt("pvp-arena.offset-x", 0); }
+    public int getPvpOffsetZ() { return config.getInt("pvp-arena.offset-z", 260); }
     public int getPvpArenaRadius() { return Math.max(5, config.getInt("pvp-arena.radius", 40)); }
     public boolean isPvpArenaKeepInventory() { return config.getBoolean("pvp-arena.keep-inventory", true); }
     public double getPvpKillRewardCoins() { return Math.max(0.0, config.getDouble("pvp-arena.kill-reward-coins", 50.0)); }

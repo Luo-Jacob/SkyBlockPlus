@@ -1,14 +1,18 @@
 package com.skyblockplus;
 
 import com.skyblockplus.auth.AuthManager;
+import com.skyblockplus.auth.OneBotWebhookServer;
 import com.skyblockplus.auth.QQBindManager;
 import com.skyblockplus.island.Island;
 import com.skyblockplus.island.IslandManager;
 import com.skyblockplus.island.IslandTemplate;
 import com.skyblockplus.storage.DatabaseManager;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -59,6 +63,34 @@ class AuthAndQQTest {
         assertEquals(51, island.getLevel());
         assertEquals(2, IslandManager.calculateCrystalLevelCost(0, 2, 1));
         assertEquals(5, IslandManager.calculateCrystalLevelCost(3, 2, 1));
+    }
+
+    @Test
+    void oneBotPayloadParsingAndConfigDefaultsWork() {
+        String rawPayload = "{\"message_type\":\"group\",\"group_id\":1139200529,\"user_id\":10001,\"raw_message\":\"\\u7ed1\\u5b9a 654321\"}";
+        String extractedRaw = OneBotWebhookServer.extractTextFromPayload(rawPayload);
+        assertEquals("绑定 654321", extractedRaw);
+        assertEquals("654321", OneBotWebhookServer.extractBindCode(extractedRaw, c -> false));
+
+        String strPayload = "{\"message_type\":\"group\",\"group_id\":1139200529,\"user_id\":10002,\"message\":\"bind 123456\"}";
+        assertEquals("123456", OneBotWebhookServer.extractBindCode(OneBotWebhookServer.extractTextFromPayload(strPayload), c -> false));
+
+        String arrPayload = "{\"message_type\":\"group\",\"group_id\":1139200529,\"user_id\":10003,\"message\":[{\"type\":\"text\",\"data\":{\"text\":\"778899\"}}]}";
+        String extractedArr = OneBotWebhookServer.extractTextFromPayload(arrPayload);
+        assertEquals("778899", extractedArr);
+        assertEquals("778899", OneBotWebhookServer.extractBindCode(extractedArr, "778899"::equals));
+        assertNull(OneBotWebhookServer.extractBindCode(extractedArr, c -> false));
+
+        try (var in = getClass().getResourceAsStream("/config.yml")) {
+            assertNotNull(in);
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            assertEquals(1139200529L, yaml.getLong("qq-bind.group-id"));
+            assertEquals("1139200529", yaml.getString("qq-bind.group-display"));
+            assertTrue(yaml.getBoolean("lobby.auto-build-on-startup"));
+            assertTrue(yaml.getBoolean("pvp-arena.auto-build-on-startup"));
+        } catch (Exception e) {
+            fail(e);
+        }
     }
 
     private static class FakeConfig extends com.skyblockplus.config.ConfigManager {

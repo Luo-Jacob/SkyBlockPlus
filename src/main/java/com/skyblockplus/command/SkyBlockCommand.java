@@ -336,6 +336,27 @@ public class SkyBlockCommand implements CommandExecutor, TabCompleter {
                 }
                 if (args.length == 1 || args[1].equalsIgnoreCase("gui")) {
                     plugin.getGuiManager().openQqBindManager(p, 0);
+                } else if (args[1].equalsIgnoreCase("status")) {
+                    var ws = plugin.getOneBotWebhookServer();
+                    lang.sendMessage(p, "messages.qq-status-info",
+                            ws != null && ws.isRunning() ? "RUNNING" : "STOPPED",
+                            ws != null ? ws.getEndpointUrl() : "-",
+                            plugin.getConfigManager().getQqGroupId(),
+                            plugin.getQqBindManager().listPendingCodes().size(),
+                            ws != null ? ws.getEventsReceived() : 0,
+                            ws != null ? ws.getLastEventSummary() : "none");
+                } else if (args.length >= 3 && args[1].equalsIgnoreCase("test")) {
+                    String testQq = args.length >= 4 ? args[3] : "10001";
+                    var res = plugin.getQqBindManager().completeBindingByCode(args[2], testQq);
+                    lang.sendMessage(p, "messages.qq-test-result", res.success() ? "OK" : "FAIL", res.message());
+                } else if (args.length >= 3 && args[1].equalsIgnoreCase("approve")) {
+                    var pc = plugin.getQqBindManager().findPendingByQuery(args[2]);
+                    if (pc == null) {
+                        lang.sendMessage(p, "messages.player-not-found");
+                    } else {
+                        plugin.getQqBindManager().approvePending(pc);
+                        lang.sendMessage(p, "messages.qq-approved", pc.playerName(), pc.code());
+                    }
                 } else if (args.length >= 4 && args[1].equalsIgnoreCase("bind")) {
                     OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
                     plugin.getQqBindManager().saveBinding(target.getUniqueId(), args[2], args[3]);

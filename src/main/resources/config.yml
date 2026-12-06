@@ -29,10 +29,11 @@ qq-bind:
   enabled: true
   offline-only: true
   bypass-ops: true
-  group-id: 123456789
-  group-display: "123456789"
+  group-id: 1139200529
+  group-display: "1139200529"
   code-expire-seconds: 600
   max-accounts-per-qq: 2
+  debug-log: true
   # Built-in OneBot v11 HTTP Webhook (compatible with NapCatQQ / Lagrange.OneBot / LLOneBot)
   http-host: "127.0.0.1"
   http-port: 28080
@@ -44,12 +45,13 @@ qq-bind:
 lobby:
   world: "world"
   x: 0.5
-  y: 100.0
+  y: 120.0
   z: 0.5
   yaw: 0.0
   pitch: 0.0
   protect-radius: 64
   teleport-first-join: true
+  auto-build-on-startup: true
 
 worlds:
   overworld: "skyblock_world"
@@ -89,6 +91,9 @@ crates:
 
 pvp-arena:
   enabled: true
+  auto-build-on-startup: true
+  offset-x: 0
+  offset-z: 260
   radius: 40
   keep-inventory: true
   kill-reward-coins: 50.0

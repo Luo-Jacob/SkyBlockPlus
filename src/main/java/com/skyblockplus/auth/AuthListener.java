@@ -52,6 +52,30 @@ public class AuthListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSpawnLocation(org.spigotmc.event.player.PlayerSpawnLocationEvent event) {
+        if (!event.getPlayer().hasPlayedBefore()
+                && config.isLobbyTeleportFirstJoin()
+                && plugin.getLobbyManager() != null) {
+            org.bukkit.Location spawn = plugin.getLobbyManager().getLobbySpawn();
+            if (spawn != null && spawn.getWorld() != null) {
+                event.setSpawnLocation(spawn);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onRespawn(PlayerRespawnEvent event) {
+        if (event.isBedSpawn() || event.isAnchorSpawn() || plugin.getLobbyManager() == null) return;
+        org.bukkit.Location spawn = plugin.getLobbyManager().getLobbySpawn();
+        if (spawn == null || spawn.getWorld() == null) return;
+        Player p = event.getPlayer();
+        boolean inPvp = plugin.getPvpArenaManager() != null && plugin.getPvpArenaManager().isInArena(p.getLocation());
+        if (inPvp || p.getWorld().equals(spawn.getWorld())) {
+            event.setRespawnLocation(spawn);
+        }
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         Player p = event.getPlayer();

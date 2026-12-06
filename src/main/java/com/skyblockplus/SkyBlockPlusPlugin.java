@@ -101,6 +101,8 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
 
         this.islandManager = new IslandManager(this, configManager, langManager, databaseManager);
         this.islandManager.initWorldsAndLoad();
+        this.lobbyManager.ensureBuiltOnStartup();
+        this.pvpArenaManager.ensureBuiltOnStartup();
         this.resourceWorldManager.initAndSchedule();
 
         this.upgradeManager = new UpgradeManager(this, langManager, databaseManager);

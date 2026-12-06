@@ -162,6 +162,34 @@ public class QQBindManager {
         return list;
     }
 
+    public synchronized boolean hasPendingCode(String code) {
+        if (code == null) return false;
+        PendingCode pc = codesByCode.get(code.trim());
+        if (pc == null) return false;
+        if (pc.expiresAt() <= System.currentTimeMillis()) {
+            codesByCode.remove(code.trim());
+            codeByUuid.remove(pc.uuid());
+            return false;
+        }
+        return true;
+    }
+
+    public synchronized PendingCode findPendingByQuery(String query) {
+        if (query == null || query.isBlank()) return null;
+        String q = query.trim();
+        long now = System.currentTimeMillis();
+        PendingCode byCode = codesByCode.get(q);
+        if (byCode != null && byCode.expiresAt() > now) {
+            return byCode;
+        }
+        for (PendingCode pc : codesByCode.values()) {
+            if (pc.expiresAt() > now && pc.playerName().equalsIgnoreCase(q)) {
+                return pc;
+            }
+        }
+        return null;
+    }
+
     public List<PendingCode> listPendingCodes() {
         long now = System.currentTimeMillis();
         List<PendingCode> out = new ArrayList<>();

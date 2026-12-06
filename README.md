@@ -24,9 +24,9 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
   - 内置 37 项科技物品与机器（筛选机、洗矿机、冶炼炉、造石机、自动刷石机、区块漏斗、自动售卖箱、出售魔杖、背包、喷气背包、传送电梯、GPS、太阳能发电机等），自带引导书 `/skytech` 与研究解锁体系。
 - **离线验证与 QQ 群绑定 / Auth & Offline QQ Binding**
   - 内置 `/register`、`/login`、`/changepassword` 密码登录与同 IP 会话恢复。
-  - 针对离线账号内置 **OneBot v11** HTTP Webhook (`127.0.0.1:28080/onebot/event`，兼容 NapCatQQ / Lagrange.OneBot / LLOneBot)，玩家进服获取验证码后在指定 QQ 群绑定；OP 管理员自动跳过绑定，并可通过 `/is qqbind`（或在 `/sb config` 入口）使用 QQ 绑定管理 UI。
+  - 针对离线账号内置 **OneBot v11** HTTP Webhook (`127.0.0.1:28080/onebot/event`，兼容 NapCatQQ / Lagrange.OneBot / LLOneBot)，默认 QQ 群 `1139200529`，支持在群内发送 `绑定 <6位验证码>` 或直接发送 `6位验证码` 绑定，并支持 `GET` 探活、详细调试日志与 `/is qq status` / `/is qq test` / `/is qq approve`；OP 管理员自动跳过绑定，并可通过 `/is qq`（或在 `/sb config` 入口）打开 QQ 绑定管理 UI。
 - **主城、原生村民 NPC 与 PvP 竞技场 / Lobby, Native NPCs & PvP Arena**
-  - 支持 `/sb buildlobby` 一键生成美化主城与快捷功能 NPC、`/sb buildpvp` 一键生成美化圆形 PvP 竞技场。
+  - 首次启动自动在主世界同世界预设生成美化主城（附带 4 名引导 NPC）与美化圆形 PvP 竞技场，并强制同步世界出生点与首次进服出生位置；也支持 `/sb buildlobby` 与 `/sb buildpvp` 手动重建。
   - 玩家可通过 `/is pvp` 快速前往竞技场，击杀可获得金币与水晶奖励（带冷却防刷与死亡保留物品开关）。
 - **扩展玩法 / Extended Progression & Economy**
   - **每周资源世界**（默认岛屿等级 `> 50` 准入，自动定时重置）
@@ -43,7 +43,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
 
 | 指令 / Command | 别名 / Aliases | 说明 / Description | 默认权限 / Default |
 |---|---|---|---|
-| `/skyblock` | `is`, `island`, `sb`, `sbp` | 打开空岛面板与子命令 (`pvp`, `config`, `qqbind`, `buildlobby`, `buildpvp`, `createcrate` 等) | 普通功能全员可用 / 管理子命令 `op` |
+| `/skyblock` | `is`, `island`, `sb`, `sbp` | 打开空岛面板与子命令 (`pvp`, `config`, `qq`, `buildlobby`, `buildpvp`, `crate` 等) | 普通功能全员可用 / 管理子命令 `op` |
 | `/menu` | `sbmenu`, `hub` | 打开 SkyBlock+ 主菜单、语言切换或配置重载 | 全员可用 / `reload` 需 `op` |
 | `/skytech` | `sf`, `tech`, `slimefun` | 打开 SkyTech 科技图鉴或给予物品 | 图鉴全员可用 / `give` 需 `op` |
 | `/visit [玩家\|岛名]` | `v` | 拜访开放访问的空岛 | 全员可用 (`true`) |
@@ -62,7 +62,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
 1. 前往 [Releases](../../releases) 下载最新 `SkyBlockPlus-1.0.0-26.3.jar`。
 2. 放入 **Paper 26.3**（Java 25）服务端的 `plugins/` 目录。
 3. 启动服务端，按需编辑 `plugins/SkyBlockPlus/config.yml`（或使用游戏内 `/sb config` 实时调整）。
-4. 可选运行 `/sb buildlobby` 与 `/sb buildpvp` 在主世界生成预设主城与 PvP 竞技场。
+4. 首次启动会自动在主世界预设构建主城与 PvP 竞技场并同步出生点；如需自定义位置，可使用 `/sb buildlobby` 与 `/sb buildpvp` 重新生成。
 
 ### 源码构建 / Build from Source
 需要 **JDK 25**：

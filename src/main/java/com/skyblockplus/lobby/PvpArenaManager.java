@@ -63,7 +63,12 @@ public class PvpArenaManager implements Listener {
     }
 
     public void setArenaSpawn(Player admin) {
-        Location loc = admin.getLocation().clone();
+        saveArenaSpawn(admin.getLocation());
+        lang.sendMessage(admin, "messages.pvp-set");
+    }
+
+    public void saveArenaSpawn(Location source) {
+        Location loc = source.clone();
         this.arenaSpawn = loc;
         String val = loc.getWorld().getName() + ";" + loc.getX() + ";" + loc.getY() + ";"
                 + loc.getZ() + ";" + loc.getYaw() + ";" + loc.getPitch();
@@ -73,7 +78,49 @@ public class PvpArenaManager implements Listener {
             ps.executeUpdate();
         } catch (SQLException ignored) {
         }
-        lang.sendMessage(admin, "messages.pvp-set");
+    }
+
+    public void ensureBuiltOnStartup() {
+        if (!config.isPvpArenaEnabled() || !config.isPvpAutoBuildOnStartup() || hasMetaFlag("pvp_built")) {
+            return;
+        }
+        Location lobby = plugin.getLobbyManager() != null ? plugin.getLobbyManager().getLobbySpawn() : null;
+        World w = lobby != null && lobby.getWorld() != null ? lobby.getWorld() : Bukkit.getWorld(config.getLobbyWorld());
+        if (w == null && !Bukkit.getWorlds().isEmpty()) {
+            w = Bukkit.getWorlds().get(0);
+        }
+        if (w == null) return;
+
+        int baseX = lobby != null ? lobby.getBlockX() : (int) config.getLobbyX();
+        int baseY = lobby != null ? Math.max(64, lobby.getBlockY() - 1) : Math.max(64, (int) config.getLobbyY());
+        int baseZ = lobby != null ? lobby.getBlockZ() : (int) config.getLobbyZ();
+        Location center = new Location(w, baseX + config.getPvpOffsetX(), baseY, baseZ + config.getPvpOffsetZ());
+        Location spawn = PresetMapBuilder.buildPvpArena(center);
+        saveArenaSpawn(spawn);
+        setMetaFlag("pvp_built");
+        plugin.getLogger().info("Auto-built preset PvP Colosseum Arena in primary world '" + w.getName()
+                + "' at " + spawn.getBlockX() + "," + spawn.getBlockY() + "," + spawn.getBlockZ());
+    }
+
+    private boolean hasMetaFlag(String key) {
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT meta_value FROM server_meta WHERE meta_key=?")) {
+            ps.setString(1, key);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ignored) {
+            return false;
+        }
+    }
+
+    private void setMetaFlag(String key) {
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "INSERT OR REPLACE INTO server_meta (meta_key, meta_value) VALUES (?, '1')")) {
+            ps.setString(1, key);
+            ps.executeUpdate();
+        } catch (SQLException ignored) {
+        }
     }
 
     public boolean isInArena(Location loc) {
