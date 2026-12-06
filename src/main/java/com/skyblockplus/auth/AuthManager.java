@@ -73,6 +73,7 @@ public class AuthManager {
             loggedIn.add(player.getUniqueId());
             cancelTimeout(player.getUniqueId());
             lang.sendMessage(player, "messages.auth-session-resumed");
+            onLoginSuccess(player);
             return true;
         }
         return false;
@@ -81,6 +82,7 @@ public class AuthManager {
     public void onJoin(Player player) {
         if (!config.isAuthEnabled()) {
             loggedIn.add(player.getUniqueId());
+            onLoginSuccess(player);
             return;
         }
         loggedIn.remove(player.getUniqueId());
@@ -116,6 +118,9 @@ public class AuthManager {
         }
         cancelTimeout(uuid);
         failedAttempts.remove(uuid);
+        if (plugin.getGuiListener() != null) {
+            plugin.getGuiListener().clearWelcomeSession(uuid);
+        }
     }
 
     public boolean register(Player player, String password, String confirm) {
@@ -155,6 +160,7 @@ public class AuthManager {
         loggedIn.add(player.getUniqueId());
         cancelTimeout(player.getUniqueId());
         lang.sendMessage(player, "messages.auth-registered");
+        onLoginSuccess(player);
         return true;
     }
 
@@ -196,6 +202,7 @@ public class AuthManager {
         loggedIn.add(player.getUniqueId());
         cancelTimeout(player.getUniqueId());
         lang.sendMessage(player, "messages.auth-logged-in");
+        onLoginSuccess(player);
         return true;
     }
 
@@ -239,6 +246,13 @@ public class AuthManager {
         sessions.remove(player.getUniqueId());
         lang.sendMessage(player, "messages.auth-password-changed");
         return true;
+    }
+
+    private void onLoginSuccess(Player player) {
+        if (plugin.getGuiListener() != null) {
+            plugin.getGuiListener().ensureMenuItem(player);
+            plugin.getGuiListener().sendWelcomeGuide(player);
+        }
     }
 
     private void cancelTimeout(UUID uuid) {

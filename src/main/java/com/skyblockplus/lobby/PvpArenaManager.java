@@ -6,6 +6,7 @@ import com.skyblockplus.island.VoidChunkGenerator;
 import com.skyblockplus.lang.LangManager;
 import com.skyblockplus.storage.DatabaseManager;
 import org.bukkit.*;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,20 +25,33 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PvpArenaManager implements Listener {
+    public record PvpStatRecord(UUID uuid, String playerName, int kills, int bestStreak) {}
+    private record SavedInventory(ItemStack[] contents, ItemStack[] armor, ItemStack offHand) {}
+
     private final SkyBlockPlusPlugin plugin;
     private final ConfigManager config;
     private final LangManager lang;
     private final DatabaseManager db;
     private Location arenaSpawn;
     private final Map<String, Long> killCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> killStreaks = new ConcurrentHashMap<>();
+    private final Map<UUID, SavedInventory> savedInventories = new ConcurrentHashMap<>();
 
     public PvpArenaManager(SkyBlockPlusPlugin plugin, ConfigManager config, LangManager lang, DatabaseManager db) {
         this.plugin = plugin;
@@ -191,7 +205,166 @@ public class PvpArenaManager implements Listener {
             player.setAllowFlight(false);
         }
         player.teleport(spawn);
+        if (config.isPvpFairKitEnabled() && !savedInventories.containsKey(player.getUniqueId())) {
+            saveAndEquipFairKit(player);
+        }
         lang.sendMessage(player, "messages.pvp-teleported");
+    }
+
+    public void leaveArena(Player player) {
+        restoreKitIfActive(player);
+        killStreaks.remove(player.getUniqueId());
+        if (plugin.getLobbyManager() != null) {
+            plugin.getLobbyManager().teleportLobby(player);
+        }
+    }
+
+    private void saveAndEquipFairKit(Player p) {
+        var inv = p.getInventory();
+        savedInventories.put(p.getUniqueId(), new SavedInventory(
+                cloneArray(inv.getStorageContents()),
+                cloneArray(inv.getArmorContents()),
+                inv.getItemInOffHand().clone()
+        ));
+        equipFairKitOnly(p);
+        lang.sendMessage(p, "messages.pvp-fair-kit-equipped");
+    }
+
+    private void equipFairKitOnly(Player p) {
+        var inv = p.getInventory();
+        inv.clear();
+        inv.setHelmet(new ItemStack(Material.IRON_HELMET));
+        inv.setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+        inv.setLeggings(new ItemStack(Material.IRON_LEGGINGS));
+        inv.setBoots(new ItemStack(Material.IRON_BOOTS));
+
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 1);
+        ItemStack bow = new ItemStack(Material.BOW);
+        bow.addUnsafeEnchantment(Enchantment.POWER, 1);
+
+        inv.setItem(0, sword);
+        inv.setItem(1, bow);
+        inv.setItem(2, new ItemStack(Material.GOLDEN_APPLE, 4));
+        inv.setItem(3, new ItemStack(Material.COOKED_BEEF, 16));
+        inv.setItem(8, new ItemStack(Material.ARROW, 32));
+        inv.setItemInOffHand(new ItemStack(Material.SHIELD));
+        p.setHealth(Math.min(20.0, p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH) != null
+                ? p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue() : 20.0));
+        p.setFoodLevel(20);
+    }
+
+    public void restoreKitIfActive(Player p) {
+        SavedInventory saved = savedInventories.remove(p.getUniqueId());
+        if (saved == null) return;
+        var inv = p.getInventory();
+        inv.clear();
+        inv.setStorageContents(saved.contents());
+        inv.setArmorContents(saved.armor());
+        inv.setItemInOffHand(saved.offHand());
+        lang.sendMessage(p, "messages.pvp-fair-kit-restored");
+    }
+
+    public void restoreAllKits() {
+        for (UUID uuid : new ArrayList<>(savedInventories.keySet())) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p != null) {
+                restoreKitIfActive(p);
+            }
+        }
+        savedInventories.clear();
+    }
+
+    private ItemStack[] cloneArray(ItemStack[] src) {
+        ItemStack[] out = new ItemStack[src.length];
+        for (int i = 0; i < src.length; i++) {
+            out[i] = src[i] == null ? null : src[i].clone();
+        }
+        return out;
+    }
+
+    public int recordKill(Player killer) {
+        int streak = killStreaks.merge(killer.getUniqueId(), 1, Integer::sum);
+        try (PreparedStatement ps = db.getConnection().prepareStatement("""
+                INSERT INTO pvp_stats (player_uuid, player_name, kills, best_streak)
+                VALUES (?, ?, 1, ?)
+                ON CONFLICT(player_uuid) DO UPDATE SET
+                    player_name = excluded.player_name,
+                    kills = pvp_stats.kills + 1,
+                    best_streak = MAX(pvp_stats.best_streak, excluded.best_streak)
+                """)) {
+            ps.setString(1, killer.getUniqueId().toString());
+            ps.setString(2, killer.getName());
+            ps.setInt(3, streak);
+            ps.executeUpdate();
+        } catch (SQLException ignored) {
+        }
+        return streak;
+    }
+
+    public List<PvpStatRecord> getTopKillers(int limit) {
+        List<PvpStatRecord> list = new ArrayList<>();
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT player_uuid, player_name, kills, best_streak FROM pvp_stats ORDER BY kills DESC, best_streak DESC LIMIT ?")) {
+            ps.setInt(1, Math.max(1, limit));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new PvpStatRecord(
+                            UUID.fromString(rs.getString("player_uuid")),
+                            rs.getString("player_name"),
+                            rs.getInt("kills"),
+                            rs.getInt("best_streak")
+                    ));
+                }
+            }
+        } catch (SQLException ignored) {
+        }
+        return list;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVoidFallRescue(PlayerMoveEvent event) {
+        Location to = event.getTo();
+        if (to == null || to.getY() >= 40.0) return;
+        if (!to.getWorld().getName().equalsIgnoreCase(config.getPvpArenaWorldName())) return;
+        Location spawn = getArenaSpawn();
+        if (spawn != null) {
+            Player p = event.getPlayer();
+            p.setFallDistance(0f);
+            p.teleport(spawn);
+            lang.sendMessage(p, "messages.void-rescued");
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        Player p = event.getPlayer();
+        if (event.getFrom().getName().equalsIgnoreCase(config.getPvpArenaWorldName())
+                && !p.getWorld().getName().equalsIgnoreCase(config.getPvpArenaWorldName())) {
+            restoreKitIfActive(p);
+            killStreaks.remove(p.getUniqueId());
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Player p = event.getPlayer();
+        restoreKitIfActive(p);
+        killStreaks.remove(p.getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player p = event.getPlayer();
+        if (!savedInventories.containsKey(p.getUniqueId())) return;
+        boolean respawningInPvp = event.getRespawnLocation().getWorld().getName().equalsIgnoreCase(config.getPvpArenaWorldName());
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (respawningInPvp) {
+                equipFairKitOnly(p);
+            } else {
+                restoreKitIfActive(p);
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -289,7 +462,13 @@ public class PvpArenaManager implements Listener {
         Player victim = event.getEntity();
         if (!isInArena(victim.getLocation())) return;
 
-        if (config.isPvpArenaKeepInventory()) {
+        killStreaks.remove(victim.getUniqueId());
+        if (savedInventories.containsKey(victim.getUniqueId())) {
+            event.setKeepInventory(false);
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+            victim.getInventory().clear();
+        } else if (config.isPvpArenaKeepInventory()) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setKeepLevel(true);
@@ -298,6 +477,13 @@ public class PvpArenaManager implements Listener {
 
         Player killer = victim.getKiller();
         if (killer != null && !killer.getUniqueId().equals(victim.getUniqueId())) {
+            int streak = recordKill(killer);
+            if (streak == 3 || streak == 5 || (streak >= 10 && streak % 5 == 0)) {
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    lang.sendMessage(online, "messages.pvp-killstreak-broadcast", killer.getName(), streak);
+                }
+            }
+
             String key = killer.getUniqueId() + ":" + victim.getUniqueId();
             long now = System.currentTimeMillis();
             long cooldownMs = config.getPvpKillCooldownSeconds() * 1000L;

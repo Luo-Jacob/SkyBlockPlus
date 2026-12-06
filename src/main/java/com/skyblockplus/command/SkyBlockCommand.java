@@ -263,7 +263,9 @@ public class SkyBlockCommand implements CommandExecutor, TabCompleter {
             case "lobby" -> plugin.getLobbyManager().teleportLobby(p);
             case "pvp" -> {
                 if (args.length >= 2 && args[1].equalsIgnoreCase("leave")) {
-                    plugin.getLobbyManager().teleportLobby(p);
+                    plugin.getPvpArenaManager().leaveArena(p);
+                } else if (args.length >= 2 && args[1].equalsIgnoreCase("top")) {
+                    plugin.getGuiManager().openPvpLeaderboard(p);
                 } else {
                     plugin.getPvpArenaManager().teleportToArena(p);
                 }
@@ -376,6 +378,28 @@ public class SkyBlockCommand implements CommandExecutor, TabCompleter {
                 plugin.getEconomyManager().savePlayerLanguage(p.getUniqueId(), next);
                 lang.sendMessage(p, "messages.lang-changed", lang.getRaw(next, "lang-name"));
             }
+            case "backup" -> {
+                if (!p.hasPermission("skyblockplus.admin")) {
+                    lang.sendMessage(p, "messages.no-permission");
+                    return true;
+                }
+                try {
+                    java.io.File out = plugin.getDatabaseManager().backupTo(
+                            new java.io.File(plugin.getDataFolder(), "backups"),
+                            plugin.getConfigManager().getBackupKeepCount());
+                    lang.sendMessage(p, "messages.backup-done", out.getName());
+                } catch (Exception e) {
+                    lang.sendMessage(p, "messages.backup-failed", e.getMessage());
+                }
+            }
+            case "clearlag" -> {
+                if (!p.hasPermission("skyblockplus.admin")) {
+                    lang.sendMessage(p, "messages.no-permission");
+                    return true;
+                }
+                int cleared = plugin.getPerformanceManager().clearGroundDropsNow();
+                lang.sendMessage(p, "messages.clearlag-done", cleared);
+            }
             case "reload" -> {
                 if (!p.hasPermission("skyblockplus.admin")) {
                     lang.sendMessage(p, "messages.no-permission");
@@ -402,15 +426,58 @@ public class SkyBlockCommand implements CommandExecutor, TabCompleter {
                     "join", "visit", "lobby", "pvp", "crate", "resource", "lang"
             ));
             if (sender.hasPermission("skyblockplus.admin")) {
-                subs.addAll(List.of("setlobby", "setpvp", "buildlobby", "buildpvp", "npc", "qq", "eco", "title", "config", "admin", "reload"));
+                subs.addAll(List.of("setlobby", "setpvp", "buildlobby", "buildpvp", "npc", "qq", "eco", "title", "config", "admin", "backup", "clearlag", "reload"));
             }
-            String prefix = args[0].toLowerCase();
-            List<String> out = new ArrayList<>();
-            for (String s : subs) {
-                if (s.startsWith(prefix)) out.add(s);
-            }
-            return out;
+            return filterPrefix(subs, args[0]);
+        }
+        String sub = args[0].toLowerCase();
+        if (args.length == 2) {
+            return switch (sub) {
+                case "create" -> filterPrefix(List.of("CLASSIC_OAK", "ONE_BLOCK", "DESERT", "SNOW"), args[1]);
+                case "pvp" -> filterPrefix(List.of("leave", "top"), args[1]);
+                case "auction", "ah" -> filterPrefix(List.of("sell"), args[1]);
+                case "trade" -> {
+                    List<String> opts = new ArrayList<>();
+                    opts.add("accept");
+                    for (Player op : Bukkit.getOnlinePlayers()) opts.add(op.getName());
+                    yield filterPrefix(opts, args[1]);
+                }
+                case "npc" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("create", "remove", "list"), args[1]) : List.of();
+                case "crate", "crates" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("set"), args[1]) : List.of();
+                case "qq" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("gui", "status", "test", "approve", "bind", "unbind", "info"), args[1]) : List.of();
+                case "eco" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("give", "take", "set"), args[1]) : List.of();
+                case "resource" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("reset"), args[1]) : List.of();
+                case "title" -> sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(List.of("give"), args[1]) : List.of();
+                default -> null;
+            };
+        }
+        if (args.length == 3) {
+            return switch (sub) {
+                case "npc" -> args[1].equalsIgnoreCase("create") && sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(java.util.Arrays.stream(NpcType.values()).map(Enum::name).toList(), args[2]) : List.of();
+                case "crate", "crates" -> args[1].equalsIgnoreCase("set") && sender.hasPermission("skyblockplus.admin")
+                        ? filterPrefix(java.util.Arrays.stream(CrateType.values()).map(Enum::name).toList(), args[2]) : List.of();
+                default -> null;
+            };
+        }
+        if (args.length == 4 && sub.equals("eco") && sender.hasPermission("skyblockplus.admin")) {
+            return filterPrefix(List.of("coins", "crystals"), args[3]);
         }
         return null;
+    }
+
+    private List<String> filterPrefix(List<String> options, String rawPrefix) {
+        String prefix = rawPrefix.toLowerCase();
+        List<String> out = new ArrayList<>();
+        for (String s : options) {
+            if (s.toLowerCase().startsWith(prefix)) out.add(s);
+        }
+        return out;
     }
 }

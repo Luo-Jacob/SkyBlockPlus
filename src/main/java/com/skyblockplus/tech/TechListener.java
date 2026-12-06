@@ -95,7 +95,9 @@ public class TechListener implements Listener {
             return;
         }
         machines.placeMachine(event.getBlock(), item, p.getUniqueId());
-        lang.sendMessage(p, "messages.tech-machine-placed", item.getName(lang.resolveLanguage(p)));
+        String localizedName = item.getName(lang.resolveLanguage(p));
+        lang.sendMessage(p, "messages.tech-machine-placed", localizedName);
+        p.sendActionBar(lang.component(p, "messages.tech-machine-actionbar", localizedName));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

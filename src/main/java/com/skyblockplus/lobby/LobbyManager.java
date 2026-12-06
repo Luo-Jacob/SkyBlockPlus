@@ -13,9 +13,18 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -196,6 +205,79 @@ public class LobbyManager implements Listener {
         if (event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM
                 && event.getEntity() instanceof Monster && isInLobby(event.getLocation())) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        if (!event.getPlayer().hasPermission("skyblockplus.admin") && isInLobby(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucketFill(PlayerBucketFillEvent event) {
+        if (!event.getPlayer().hasPermission("skyblockplus.admin") && isInLobby(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        if (isInLobby(event.getLocation())) {
+            event.blockList().clear();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        if (isInLobby(event.getBlock().getLocation())) {
+            event.blockList().clear();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onIgnite(BlockIgniteEvent event) {
+        if (isInLobby(event.getBlock().getLocation())
+                && (event.getPlayer() == null || !event.getPlayer().hasPermission("skyblockplus.admin"))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        if (isInLobby(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSpread(BlockSpreadEvent event) {
+        if (isInLobby(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityChangeBlock(EntityChangeBlockEvent event) {
+        if (isInLobby(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVoidFallRescue(PlayerMoveEvent event) {
+        Location to = event.getTo();
+        if (to == null || to.getY() >= 40.0) return;
+        Location spawn = getLobbySpawn();
+        if (spawn == null || spawn.getWorld() == null || !spawn.getWorld().equals(to.getWorld())) return;
+        int checkRadius = Math.max(40, config.getLobbyProtectRadius() + 20);
+        if (Math.abs(to.getBlockX() - spawn.getBlockX()) <= checkRadius
+                && Math.abs(to.getBlockZ() - spawn.getBlockZ()) <= checkRadius) {
+            Player p = event.getPlayer();
+            p.setFallDistance(0f);
+            p.teleport(spawn);
+            lang.sendMessage(p, "messages.void-rescued");
         }
     }
 }

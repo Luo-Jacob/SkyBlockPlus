@@ -1,4 +1,4 @@
-# SkyBlock+ (v1.0)
+# SkyBlock+ (v1.1)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Paper](https://img.shields.io/badge/Paper-26.3-brightgreen.svg)](https://papermc.io/)
@@ -13,7 +13,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
 ## 核心特性 / Key Features
 
 - **极简双语 54 格箱子 GUI / Minimalist Bilingual 54-Slot GUI**
-  - 按 `Shift + F` 或输入 `/menu` / `/is` 打开一体化主菜单，支持动态自动识别玩家客户端语言，也可随时切换 `zh_CN` / `en`。
+  - 按 `Shift + F`、输入 `/menu` / `/is`，或右键进服自动发放的 **空岛菜单指南针** 即可打开一体化主菜单（含新手欢迎引导、成员在线头像一键邀请、拍卖行一键快速上架），支持动态自动识别玩家客户端语言 (`zh_CN` / `en`)，且全指令支持多级 Tab 自动补全。
 - **完整空岛系统 / Full SkyBlock Core**
   - 支持最多拥有 **2 座岛屿**（随时切换主岛）、入岛申请与审批、`/visit` 访客系统。
   - **严格访客隔离**：未加入或未获得信任的访客进入他人岛屿后，除移动外禁止挖掘、放置、交互、丢弃/拾取、攻击、投掷与乘坐等任何操作。
@@ -28,12 +28,13 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
 - **主城、原生村民 NPC 与 PvP 竞技场 / Lobby, Native NPCs & PvP Arena**
   - 首次启动自动在主城世界预设生成美化主城（附带 4 名引导 NPC），并在独立虚空维度 `skyblock_pvp` 中生成受全面防破坏保护的圆形 PvP 竞技场；默认重生点锁定主城（玩家设置的床与重生锚可覆盖）；也支持 `/sb buildlobby` 与 `/sb buildpvp` 手动重建。
   - 玩家可通过 `/is pvp` 快速前往竞技场，击杀可获得金币与水晶奖励（带冷却防刷与死亡保留物品开关）。
-- **扩展玩法 / Extended Progression & Economy**
+- **扩展玩法与运维 / Extended Progression, Ops & Performance**
   - **每周资源世界**（默认岛屿等级 `> 50` 准入，自动定时重置）
   - **盲盒抽奖**（Lobby 动画抽奖箱）
   - **RPG 技能**（采矿、伐木、耕种、战斗、垂钓 5 项技能与被动增益）
   - **12 种自定义附魔**（GUI 消耗金币与水晶附魔）
   - **安全交易与经济**（`/trade` 双向锁定交易 GUI、系统回收市场、玩家拍卖行、每日签到、称号系统、基础实用工具 `/is fly|heal|feed|wb|ec|trash|spawn|back`）
+  - **数据自动备份与性能优化**：内置 SQLite 自动/手动备份（`/is backup`，支持 `VACUUM INTO` 热备份与保留数限制）、掉落物定时清理（`/is clearlag`，自动保护科技与附魔/命名物品）、区块刷怪上限以及主城/PVP 虚空掉线拉回、公平竞技套件与连杀榜 (`/is pvp top`)。
 - **管理员实时配置界面 / Admin Live Config GUI**
   - 输入 `/sb config`（或在主菜单顶部打开）即可在线调整开关与数值并实时写回 `config.yml`。
 
@@ -59,7 +60,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
 ## 安装与构建 / Installation & Build
 
 ### 直接使用 / Server Installation
-1. 前往 [Releases](../../releases) 下载最新 `SkyBlockPlus-1.0.0-26.3.jar`。
+1. 前往 [Releases](../../releases) 下载最新 `SkyBlockPlus-1.1.0-26.3.jar`。
 2. 放入 **Paper 26.3**（Java 25）服务端的 `plugins/` 目录。
 3. 启动服务端，按需编辑 `plugins/SkyBlockPlus/config.yml`（或使用游戏内 `/sb config` 实时调整）。
 4. 首次启动会自动在主世界预设构建主城与 PvP 竞技场并同步出生点；如需自定义位置，可使用 `/sb buildlobby` 与 `/sb buildpvp` 重新生成。
@@ -72,7 +73,7 @@ $env:JAVA_HOME = "C:\Path\To\jdk-25"
 .\gradlew.bat clean test build --no-daemon
 ```
 
-编译产物位于 `build/libs/SkyBlockPlus-1.0.0-26.3.jar`。
+编译产物位于 `build/libs/SkyBlockPlus-1.1.0-26.3.jar`。
 
 ---
 

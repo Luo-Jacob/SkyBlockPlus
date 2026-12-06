@@ -12,8 +12,10 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public class QQBindManager {
     public record PendingCode(UUID uuid, String playerName, String code, long expiresAt) {}
@@ -26,10 +28,28 @@ public class QQBindManager {
     private final DatabaseManager db;
     private final Map<String, PendingCode> codesByCode = new ConcurrentHashMap<>();
     private final Map<UUID, String> codeByUuid = new ConcurrentHashMap<>();
+    private final Set<UUID> waitingInLobby = ConcurrentHashMap.newKeySet();
+    private volatile Consumer<UUID> onBoundCallback;
 
     public QQBindManager(ConfigManager config, DatabaseManager db) {
         this.config = config;
         this.db = db;
+    }
+
+    public void setOnBoundCallback(Consumer<UUID> onBoundCallback) {
+        this.onBoundCallback = onBoundCallback;
+    }
+
+    public void markWaitingInLobby(UUID uuid) {
+        if (uuid != null) waitingInLobby.add(uuid);
+    }
+
+    public void clearWaitingInLobby(UUID uuid) {
+        if (uuid != null) waitingInLobby.remove(uuid);
+    }
+
+    public boolean isWaitingInLobby(UUID uuid) {
+        return uuid != null && waitingInLobby.contains(uuid);
     }
 
     public boolean requiresQQBind(UUID uuid, String playerName, boolean serverOnlineMode) {
@@ -119,6 +139,9 @@ public class QQBindManager {
         saveBinding(pc.uuid(), pc.playerName(), qqNumber);
         codesByCode.remove(code);
         codeByUuid.remove(pc.uuid());
+        waitingInLobby.remove(pc.uuid());
+        Consumer<UUID> cb = this.onBoundCallback;
+        if (cb != null) cb.accept(pc.uuid());
         return new BindResult(true, "✅ 绑定成功！游戏账号 [" + pc.playerName() + "] 已绑定 QQ " + qqNumber + "，现在可以进入服务器了。");
     }
 
@@ -205,5 +228,8 @@ public class QQBindManager {
         saveBinding(pc.uuid(), pc.playerName(), "ADMIN_APPROVED");
         codesByCode.remove(pc.code());
         codeByUuid.remove(pc.uuid());
+        waitingInLobby.remove(pc.uuid());
+        Consumer<UUID> cb = this.onBoundCallback;
+        if (cb != null) cb.accept(pc.uuid());
     }
 }

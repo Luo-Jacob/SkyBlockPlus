@@ -35,6 +35,7 @@ public class ConfigManager {
     public boolean isAllowPlayerLanguageSwitch() { return config.getBoolean("language.allow-player-switch", true); }
     public boolean isPlaySounds() { return config.getBoolean("gui.play-sounds", true); }
     public boolean isShiftFOpenMenu() { return config.getBoolean("gui.shift-f-open-menu", true); }
+    public boolean isGiveMenuItem() { return config.getBoolean("gui.give-menu-item", true); }
 
     // Auth
     public boolean isAuthEnabled() { return config.getBoolean("auth.enabled", true); }
@@ -53,6 +54,7 @@ public class ConfigManager {
     // QQ Bind
     public boolean isQqBindEnabled() { return config.getBoolean("qq-bind.enabled", true); }
     public boolean isQqBindOfflineOnly() { return config.getBoolean("qq-bind.offline-only", true); }
+    public boolean isQqKickOnJoin() { return config.getBoolean("qq-bind.kick-on-join", true); }
     public boolean isQqBypassOps() { return config.getBoolean("qq-bind.bypass-ops", true); }
     public long getQqGroupId() { return config.getLong("qq-bind.group-id", 1139200529L); }
     public String getQqGroupDisplay() { return config.getString("qq-bind.group-display", "1139200529"); }
@@ -116,6 +118,7 @@ public class ConfigManager {
     public String getPvpArenaWorldName() { return config.getString("pvp-arena.world-name", "skyblock_pvp"); }
     public int getPvpArenaRadius() { return Math.max(5, config.getInt("pvp-arena.radius", 40)); }
     public boolean isPvpArenaKeepInventory() { return config.getBoolean("pvp-arena.keep-inventory", true); }
+    public boolean isPvpFairKitEnabled() { return config.getBoolean("pvp-arena.fair-kit-enabled", false); }
     public double getPvpKillRewardCoins() { return Math.max(0.0, config.getDouble("pvp-arena.kill-reward-coins", 50.0)); }
     public int getPvpKillRewardCrystals() { return Math.max(0, config.getInt("pvp-arena.kill-reward-crystals", 1)); }
     public int getPvpKillCooldownSeconds() { return Math.max(0, config.getInt("pvp-arena.kill-cooldown-seconds", 120)); }
@@ -160,4 +163,14 @@ public class ConfigManager {
     public int getSkyTechTickIntervalTicks() { return Math.max(5, config.getInt("skytech.tick-interval-ticks", 20)); }
     public boolean isSkyTechRequireResearch() { return config.getBoolean("skytech.require-research", true); }
     public boolean isCoalGeneratorConsumesFuel() { return config.getBoolean("skytech.coal-generator-consumes-fuel", false); }
+
+    // Backup
+    public boolean isBackupEnabled() { return config.getBoolean("backup.enabled", true); }
+    public int getBackupIntervalHours() { return Math.max(1, config.getInt("backup.interval-hours", 24)); }
+    public int getBackupKeepCount() { return Math.max(1, config.getInt("backup.keep-count", 7)); }
+
+    // Performance
+    public boolean isClearDropsEnabled() { return config.getBoolean("performance.clear-drops-enabled", true); }
+    public int getClearDropsIntervalMinutes() { return Math.max(1, config.getInt("performance.clear-drops-interval-minutes", 10)); }
+    public int getMaxMobsPerChunk() { return Math.max(0, config.getInt("performance.max-mobs-per-chunk", 40)); }
 }

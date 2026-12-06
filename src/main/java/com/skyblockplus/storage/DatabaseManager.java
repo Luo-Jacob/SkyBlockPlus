@@ -2,6 +2,10 @@ package com.skyblockplus.storage;
 
 import java.io.File;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -317,6 +321,15 @@ public class DatabaseManager {
             );
         """);
 
+        st.execute("""
+            CREATE TABLE IF NOT EXISTS pvp_stats (
+                player_uuid TEXT PRIMARY KEY,
+                player_name TEXT NOT NULL,
+                kills INTEGER NOT NULL DEFAULT 0,
+                best_streak INTEGER NOT NULL DEFAULT 0
+            );
+        """);
+
         // Safe migration for existing islands table
         try {
             st.execute("ALTER TABLE islands ADD COLUMN crystal_level INTEGER NOT NULL DEFAULT 0;");
@@ -343,6 +356,32 @@ public class DatabaseManager {
             }
         }
         return connection;
+    }
+
+    public synchronized File backupTo(File backupsDir, int keepCount) throws SQLException {
+        if (!backupsDir.exists() && !backupsDir.mkdirs()) {
+            throw new SQLException("Failed to create backups directory: " + backupsDir.getAbsolutePath());
+        }
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        File out = new File(backupsDir, "skyblockplus-" + stamp + ".db");
+        int suffix = 1;
+        while (out.exists()) {
+            out = new File(backupsDir, "skyblockplus-" + stamp + "-" + (suffix++) + ".db");
+        }
+        String escapedPath = out.getAbsolutePath().replace("'", "''");
+        try (Statement st = getConnection().createStatement()) {
+            st.execute("VACUUM INTO '" + escapedPath + "';");
+        }
+        int keep = Math.max(1, keepCount);
+        File[] files = backupsDir.listFiles((dir, name) -> name.startsWith("skyblockplus-") && name.endsWith(".db"));
+        if (files != null && files.length > keep) {
+            Arrays.sort(files, Comparator.comparingLong(File::lastModified));
+            for (int i = 0; i < files.length - keep; i++) {
+                //noinspection ResultOfMethodCallIgnored
+                files[i].delete();
+            }
+        }
+        return out;
     }
 
     public synchronized void close() {

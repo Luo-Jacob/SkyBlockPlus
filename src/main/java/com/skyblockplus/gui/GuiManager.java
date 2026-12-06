@@ -8,6 +8,7 @@ import com.skyblockplus.essentials.*;
 import com.skyblockplus.island.*;
 import com.skyblockplus.lang.LangManager;
 import com.skyblockplus.lobby.CrateType;
+import com.skyblockplus.lobby.PvpArenaManager;
 import com.skyblockplus.progression.*;
 import com.skyblockplus.skills.SkillManager;
 import com.skyblockplus.skills.SkillType;
@@ -370,6 +371,12 @@ public class GuiManager {
         if (island == null) return;
         GuiHolder gui = new GuiHolder(GuiType.MEMBERS, lang.component(player, "members.title"), page, island);
         gui.fillBorder(lang, player);
+
+        gui.setItem(4, new ItemBuilder(Material.EMERALD)
+                .name(lang, lang.format(player, "members.invite-btn"))
+                .lore(lang, lang.formatList(player, "members.invite-btn-lore"))
+                .glow(true)
+                .build(), e -> openInvitePlayers(player, 0));
 
         List<Map.Entry<UUID, IslandRole>> list = new ArrayList<>(island.getMembers().entrySet());
         int perPage = GuiHolder.CONTENT_SLOTS.length;
@@ -882,8 +889,18 @@ public class GuiManager {
                 .name(lang, lang.format(player, "auction.list-hand"))
                 .lore(lang, lang.formatList(player, "auction.list-hand-lore"))
                 .build(), e -> {
-            player.closeInventory();
-            lang.sendMessage(player, "messages.auction-sell-usage");
+            if (e.isRightClick()) {
+                player.closeInventory();
+                lang.sendMessage(player, "messages.auction-sell-usage");
+            } else {
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) {
+                    lang.sendMessage(player, "messages.auction-empty-hand");
+                } else {
+                    plugin.getAuctionManager().listHandItem(player, 100.0, 0.0);
+                    openAuction(player, page);
+                }
+            }
         });
 
         List<AuctionManager.PendingClaim> claims = plugin.getAuctionManager().getPendingClaims(player.getUniqueId());
@@ -1191,9 +1208,11 @@ public class GuiManager {
 
     private static final List<ConfigOption> ADMIN_CONFIG_OPTIONS = List.of(
             new ConfigOption("auth.enabled", Material.IRON_DOOR, "启用登录注册", "Auth Enabled", true, 0, 0, 1, false),
-            new ConfigOption("auth.teleport-only-first-join", Material.COMPASS, "仅首次进服传回主城", "Lobby Teleport First Join Only", true, 0, 0, 1, false),
+            new ConfigOption("gui.give-menu-item", Material.COMPASS, "进服赠送菜单指南针", "Give Menu Compass", true, 0, 0, 1, false),
+            new ConfigOption("auth.teleport-only-first-join", Material.CLOCK, "仅首次进服传回主城", "Lobby Teleport First Join Only", true, 0, 0, 1, false),
             new ConfigOption("auth.session-resume-seconds", Material.CLOCK, "同IP免密恢复(秒)", "Session Resume (s)", false, 60, 0, 86400, false),
             new ConfigOption("qq-bind.enabled", Material.LIGHT_BLUE_DYE, "启用离线QQ验证", "QQ Bind Enabled", true, 0, 0, 1, false),
+            new ConfigOption("qq-bind.kick-on-join", Material.BARRIER, "未绑QQ进服踢出(关闭=主城等待)", "QQ Kick On Join", true, 0, 0, 1, false),
             new ConfigOption("qq-bind.max-accounts-per-qq", Material.PLAYER_HEAD, "单QQ绑定账号上限", "Max Accounts Per QQ", false, 1, 1, 10, false),
             new ConfigOption("island.base-radius", Material.GRASS_BLOCK, "空岛初始半径", "Island Base Radius", false, 5, 16, 250, false),
             new ConfigOption("island.max-islands-per-player", Material.OAK_SAPLING, "单玩家最多拥有岛屿数", "Max Islands Per Player", false, 1, 1, 5, false),
@@ -1215,8 +1234,10 @@ public class GuiManager {
             new ConfigOption("skytech.coal-generator-consumes-fuel", Material.COAL, "燃煤发电机消耗煤炭", "Coal Gen Consumes Fuel", true, 0, 0, 1, false),
             new ConfigOption("pvp-arena.enabled", Material.DIAMOND_SWORD, "启用 PVP 竞技场", "PvP Arena Enabled", true, 0, 0, 1, false),
             new ConfigOption("pvp-arena.keep-inventory", Material.TOTEM_OF_UNDYING, "PVP 竞技场死亡不掉落", "PvP Keep Inventory", true, 0, 0, 1, false),
+            new ConfigOption("pvp-arena.fair-kit-enabled", Material.IRON_CHESTPLATE, "PVP 竞技场公平统一装备", "PvP Fair Kit", true, 0, 0, 1, false),
             new ConfigOption("pvp-arena.radius", Material.IRON_BARS, "PVP 竞技场保护半径", "PvP Arena Radius", false, 5, 5, 200, false),
-            new ConfigOption("pvp-arena.kill-reward-coins", Material.GOLD_INGOT, "PVP 击杀金币奖励", "PvP Kill Reward Coins", false, 10, 0, 10000, true)
+            new ConfigOption("pvp-arena.kill-reward-coins", Material.GOLD_INGOT, "PVP 击杀金币奖励", "PvP Kill Reward Coins", false, 10, 0, 10000, true),
+            new ConfigOption("performance.clear-drops-enabled", Material.HOPPER, "自动定时清理地面掉落物", "Auto Clear Drops", true, 0, 0, 1, false)
     );
 
     // 28. ADMIN LIVE CONFIG GUI
@@ -1462,7 +1483,61 @@ public class GuiManager {
         player.openInventory(gui.getInventory());
     }
 
-    // 32. CONFIRMATION DIALOG
+    // 32. INVITE ONLINE PLAYERS GUI
+    public void openInvitePlayers(Player player, int page) {
+        Island island = plugin.getIslandManager().getIsland(player);
+        if (island == null) return;
+        GuiHolder gui = new GuiHolder(GuiType.INVITE_PLAYERS, lang.component(player, "members.invite-gui-title"), page, island);
+        gui.fillBorder(lang, player);
+
+        List<Player> candidates = new ArrayList<>();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.getUniqueId().equals(player.getUniqueId())
+                    && !island.getMembers().containsKey(online.getUniqueId())) {
+                candidates.add(online);
+            }
+        }
+        int perPage = GuiHolder.CONTENT_SLOTS.length;
+        int totalPages = Math.max(1, (int) Math.ceil(candidates.size() / (double) perPage));
+        int start = page * perPage;
+        for (int i = 0; i < perPage && start + i < candidates.size(); i++) {
+            Player target = candidates.get(start + i);
+            gui.setItem(GuiHolder.CONTENT_SLOTS[i], new ItemBuilder(Material.PLAYER_HEAD)
+                    .skullOwner(target)
+                    .name(lang, "&a" + target.getName())
+                    .lore(lang, lang.formatList(player, "members.invite-entry-lore"))
+                    .build(), e -> {
+                plugin.getIslandManager().invitePlayer(player, target);
+                player.closeInventory();
+            });
+        }
+        gui.fillSubtleBackground(lang, player);
+        addBottomNav(gui, player, () -> openMembers(player, 0),
+                page > 0 ? () -> openInvitePlayers(player, page - 1) : null,
+                page + 1 < totalPages ? () -> openInvitePlayers(player, page + 1) : null,
+                lang.format(player, "gui.page-info", page + 1, totalPages));
+        player.openInventory(gui.getInventory());
+    }
+
+    // 33. PVP ARENA KILL LEADERBOARD
+    public void openPvpLeaderboard(Player player) {
+        GuiHolder gui = new GuiHolder(GuiType.PVP_LEADERBOARD, lang.component(player, "extra.pvp-top-title"), 0, null);
+        gui.fillBorder(lang, player);
+        List<PvpArenaManager.PvpStatRecord> top = plugin.getPvpArenaManager().getTopKillers(GuiHolder.CONTENT_SLOTS.length);
+        for (int i = 0; i < top.size() && i < GuiHolder.CONTENT_SLOTS.length; i++) {
+            PvpArenaManager.PvpStatRecord r = top.get(i);
+            gui.setItem(GuiHolder.CONTENT_SLOTS[i], new ItemBuilder(Material.PLAYER_HEAD)
+                    .name(lang, "&6#" + (i + 1) + " &f" + r.playerName())
+                    .lore(lang, lang.formatList(player, "extra.pvp-top-lore", r.kills(), r.bestStreak()))
+                    .glow(i < 3)
+                    .build());
+        }
+        gui.fillSubtleBackground(lang, player);
+        addBottomNav(gui, player, () -> openHub(player), null, null, null);
+        player.openInventory(gui.getInventory());
+    }
+
+    // 34. CONFIRMATION DIALOG
     public void openConfirm(Player player, Runnable onYes, Runnable onNo) {
         GuiHolder gui = new GuiHolder(GuiType.CONFIRM, lang.component(player, "gui.confirm-title"), 0, null);
         gui.fillBorder(lang, player);

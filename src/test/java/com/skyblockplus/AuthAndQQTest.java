@@ -89,6 +89,11 @@ class AuthAndQQTest {
             assertTrue(yaml.getBoolean("lobby.auto-build-on-startup"));
             assertTrue(yaml.getBoolean("pvp-arena.auto-build-on-startup"));
             assertEquals("skyblock_pvp", yaml.getString("pvp-arena.world-name"));
+            assertTrue(yaml.getBoolean("gui.give-menu-item"));
+            assertTrue(yaml.getBoolean("qq-bind.kick-on-join"));
+            assertFalse(yaml.getBoolean("pvp-arena.fair-kit-enabled"));
+            assertTrue(yaml.getBoolean("backup.enabled"));
+            assertTrue(yaml.getBoolean("performance.clear-drops-enabled"));
         } catch (Exception e) {
             fail(e);
         }

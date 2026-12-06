@@ -36,5 +36,7 @@ public enum GuiType {
     SKILLS,
     ENCHANTS,
     QQ_BIND_MANAGER,
+    INVITE_PLAYERS,
+    PVP_LEADERBOARD,
     CONFIRM
 }

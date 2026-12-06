@@ -27,8 +27,11 @@ import com.skyblockplus.storage.DatabaseManager;
 import com.skyblockplus.tech.TechListener;
 import com.skyblockplus.tech.TechMachineManager;
 import com.skyblockplus.tech.TechManager;
+import com.skyblockplus.util.PerformanceManager;
+import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.sql.SQLException;
@@ -65,6 +68,10 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
     private CustomEnchantManager customEnchantManager;
     private CustomEnchantListener customEnchantListener;
     private GuiManager guiManager;
+    private GuiListener guiListener;
+    private AuthListener authListener;
+    private PerformanceManager performanceManager;
+    private BukkitTask backupTask;
 
     @Override
     public void onEnable() {
@@ -115,15 +122,25 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         this.customEnchantManager = new CustomEnchantManager(this, langManager);
         this.customEnchantListener = new CustomEnchantListener(this, customEnchantManager);
         this.guiManager = new GuiManager(this, configManager, langManager);
+        this.guiListener = new GuiListener(this, configManager);
+        this.authListener = new AuthListener(this, configManager, langManager, authManager, qqBindManager);
+        this.performanceManager = new PerformanceManager(this, configManager, langManager);
+
+        this.qqBindManager.setOnBoundCallback(uuid -> {
+            if (isEnabled()) {
+                Bukkit.getScheduler().runTask(this, () -> authListener.onQqBoundOnline(uuid));
+            }
+        });
 
         var pm = getServer().getPluginManager();
-        pm.registerEvents(new AuthListener(this, configManager, langManager, authManager, qqBindManager), this);
+        pm.registerEvents(authListener, this);
         pm.registerEvents(lobbyManager, this);
         pm.registerEvents(npcManager, this);
         pm.registerEvents(crateManager, this);
         pm.registerEvents(pvpArenaManager, this);
         pm.registerEvents(resourceWorldManager, this);
-        pm.registerEvents(new GuiListener(this, configManager), this);
+        pm.registerEvents(guiListener, this);
+        pm.registerEvents(performanceManager, this);
         pm.registerEvents(new IslandProtectionListener(this, configManager, langManager, islandManager), this);
         pm.registerEvents(new OneBlockListener(this, configManager, langManager, islandManager), this);
         pm.registerEvents(new SkillListener(this, skillManager), this);
@@ -142,6 +159,8 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         this.techMachineManager.startTask();
         this.customEnchantListener.startArmorTask();
         this.scoreboardManager.start();
+        this.performanceManager.startTask();
+        scheduleBackupTask();
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new com.skyblockplus.hook.SkyBlockPlaceholderExpansion(this).register();
             getLogger().info("Registered PlaceholderAPI expansion: %skyblockplus_*%");
@@ -194,6 +213,23 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         }
     }
 
+    public void scheduleBackupTask() {
+        if (backupTask != null) {
+            backupTask.cancel();
+            backupTask = null;
+        }
+        if (!configManager.isBackupEnabled()) return;
+        long intervalTicks = configManager.getBackupIntervalHours() * 3600L * 20L;
+        backupTask = Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
+            try {
+                File out = databaseManager.backupTo(new File(getDataFolder(), "backups"), configManager.getBackupKeepCount());
+                getLogger().info("[Backup] Auto-backed up SQLite database to " + out.getName());
+            } catch (SQLException e) {
+                getLogger().warning("[Backup] Auto-backup failed: " + e.getMessage());
+            }
+        }, intervalTicks, intervalTicks);
+    }
+
     public void reloadPlugin() {
         configManager.reload();
         langManager.reload();
@@ -205,16 +241,21 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         scoreboardManager.start();
         techMachineManager.startTask();
         resourceWorldManager.initAndSchedule();
+        performanceManager.startTask();
+        scheduleBackupTask();
     }
 
     @Override
     public void onDisable() {
+        if (pvpArenaManager != null) pvpArenaManager.restoreAllKits();
         if (oneBotWebhookServer != null) oneBotWebhookServer.stop();
         if (auctionManager != null) auctionManager.stopTask();
         if (customEnchantListener != null) customEnchantListener.stopArmorTask();
         if (resourceWorldManager != null) resourceWorldManager.stop();
         if (scoreboardManager != null) scoreboardManager.stop();
         if (techMachineManager != null) techMachineManager.stopTask();
+        if (performanceManager != null) performanceManager.stopTask();
+        if (backupTask != null) backupTask.cancel();
         if (islandChestManager != null) islandChestManager.saveAll();
         if (databaseManager != null) databaseManager.close();
     }
@@ -249,4 +290,6 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
     public SkillManager getSkillManager() { return skillManager; }
     public CustomEnchantManager getCustomEnchantManager() { return customEnchantManager; }
     public GuiManager getGuiManager() { return guiManager; }
+    public GuiListener getGuiListener() { return guiListener; }
+    public PerformanceManager getPerformanceManager() { return performanceManager; }
 }

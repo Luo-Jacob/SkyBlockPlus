@@ -43,4 +43,46 @@ class DatabaseManagerTest {
         }
         db.close();
     }
+
+    @Test
+    void backupToCreatesValidCopyAndPrunesOldBackupsAndPvpStatsCrud() throws Exception {
+        File dbFile = tempDir.resolve("live.db").toFile();
+        File backupsDir = tempDir.resolve("backups").toFile();
+        DatabaseManager db = new DatabaseManager(dbFile, Logger.getLogger("BackupTest"));
+        db.init();
+
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "INSERT INTO pvp_stats (player_uuid, player_name, kills, best_streak) VALUES (?, ?, ?, ?)")) {
+            ps.setString(1, "00000000-0000-0000-0000-000000000002");
+            ps.setString(2, "Gladiator");
+            ps.setInt(3, 12);
+            ps.setInt(4, 5);
+            ps.executeUpdate();
+        }
+
+        File b1 = db.backupTo(backupsDir, 2);
+        Thread.sleep(20);
+        File b2 = db.backupTo(backupsDir, 2);
+        Thread.sleep(20);
+        File b3 = db.backupTo(backupsDir, 2);
+
+        assertTrue(b3.exists());
+        File[] remaining = backupsDir.listFiles((dir, name) -> name.endsWith(".db"));
+        assertNotNull(remaining);
+        assertEquals(2, remaining.length);
+
+        DatabaseManager verify = new DatabaseManager(b3, Logger.getLogger("VerifyBackup"));
+        verify.init();
+        try (PreparedStatement ps = verify.getConnection().prepareStatement(
+                "SELECT kills, best_streak FROM pvp_stats WHERE player_name=?")) {
+            ps.setString(1, "Gladiator");
+            try (ResultSet rs = ps.executeQuery()) {
+                assertTrue(rs.next());
+                assertEquals(12, rs.getInt("kills"));
+                assertEquals(5, rs.getInt("best_streak"));
+            }
+        }
+        verify.close();
+        db.close();
+    }
 }

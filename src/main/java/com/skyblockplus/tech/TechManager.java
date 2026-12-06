@@ -106,6 +106,10 @@ public class TechManager {
             for (String line : item.getLore(language)) {
                 lore.add(lang.component(line));
             }
+            String hintKey = resolveUsageHintKey(item);
+            if (hintKey != null) {
+                lore.add(lang.component(lang.getRaw(language, hintKey)));
+            }
             lore.add(lang.component("&8[SkyTech: " + item.id() + "]"));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
@@ -118,6 +122,14 @@ public class TechManager {
     public ItemStack createGuideBook(Player player) {
         TechItem guide = TechRegistry.get("GUIDE_BOOK");
         return guide == null ? null : createTechItem(guide, lang.resolveLanguage(player), 1);
+    }
+
+    private String resolveUsageHintKey(TechItem item) {
+        if (item.category() == TechCategory.ELECTRICITY && item.energyRate() > 0) return "tech.hint-generator";
+        if (item.machine() && item.energyCapacity() > 0) return "tech.hint-electric-machine";
+        if (item.machine()) return "tech.hint-multiblock";
+        if (item.category() == TechCategory.TOOLS_MAGIC) return "tech.hint-tool";
+        return null;
     }
 
     public String getTechId(ItemStack stack) {

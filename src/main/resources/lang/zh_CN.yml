@@ -25,6 +25,10 @@ gui:
 
 hub:
   title: "&8✦ SkyBlock+ 综合主菜单 ✦"
+  menu-compass-name: "&b✦ 空岛核心菜单指南针 &7(右键打开)"
+  menu-compass-lore:
+    - "&7随时右键或按下 &eShift + F &7打开 SkyBlock+ 主菜单"
+    - "&8（此指南针受系统保护，无法丢弃）"
   island-card-title: "&a🏝 我的空岛"
   island-card-create-title: "&a🌱 创建空岛"
   island-card-create-lore:
@@ -331,6 +335,10 @@ extra:
   trade-ready-on: "&a✔ 已确认交易"
   trade-ready-off: "&e⏳ 点击确认交易"
   trade-cancel: "&c✖ 取消交易"
+  pvp-top-title: "&8🏆 PVP 竞技场击杀榜"
+  pvp-top-lore:
+    - "&7累计击杀: &c{0}"
+    - "&7最高连杀: &6{1}"
 
 roles:
   OWNER: "&4岛主"
@@ -444,6 +452,13 @@ border:
 members:
   title: "&8👥 成员管理"
   coops-title: "&8🤝 合作者与封禁列表"
+  invite-btn: "&a➕ 邀请在线玩家"
+  invite-btn-lore:
+    - "&7点击浏览当前在线可邀请玩家"
+    - "&e无需手动输入指令，点击头像即可发出邀请"
+  invite-gui-title: "&8🤝 选择要邀请的玩家"
+  invite-entry-lore:
+    - "&a点击向该玩家发送入岛邀请"
   entry-lore:
     - "&7职级: {0}"
     - "&a左键 &7- 提升职级"
@@ -472,6 +487,10 @@ tech:
   locked: "&c🔒 未解锁 (点击花费 {0} 级经验研究)"
   craft-btn: "&a⚒ 一键合成此物品"
   recipe-hint: "&7在工作台或图鉴按此 3×3 配方合成"
+  hint-generator: "&e⚡ 用法: 放置地面后持续产能，右键查看状态"
+  hint-electric-machine: "&b🔌 用法: 放置地面后自动运行，右键管理电源与状态"
+  hint-multiblock: "&6🛠 用法: 放置后手持原料右键机器方块即可加工"
+  hint-tool: "&d🪄 用法: 放入主手或快捷栏右键触发科技效果"
   categories:
     RESOURCES: "&6基础材料与矿粉"
     MULTIBLOCKS: "&c多方块基础机器"
@@ -494,8 +513,8 @@ auction:
   title: "&8🏷 玩家拍卖行"
   list-hand: "&a➕ 上架手中物品"
   list-hand-lore:
-    - "&7使用指令: &e/sb auction sell <价格> [一口价]"
-    - "&7点击查看上架提示"
+    - "&a左键 &7- 一键以 &6100 金币 &7快速上架手中物品"
+    - "&e右键 &7- 查看自定义价格上架指令"
   item-lore:
     - "&7卖家: &f{0}"
     - "&7当前出价: &6{1} 金币"
@@ -697,6 +716,21 @@ messages:
   enchant-hold-item: "&c请将需要附魔的工具或武器拿在主手中！"
   enchant-incompatible: "&c你手持的物品类型不兼容该附魔！"
   enchant-max: "&e该物品的此附魔已达最高等级！"
+  auction-empty-hand: "&c请先将要拍卖的物品拿在主手中！"
+  welcome-title: "&b&l✦ 欢迎来到 SkyBlock+ ✦"
+  welcome-subtitle: "&f右键手中 &b菜单指南针 &f或按 &eShift+F &f打开主菜单"
+  welcome-chat-guide: "&b[新手引导] &f右键 &e空岛菜单指南针&f、按 &eShift+F &f或输入 &e/menu &f可随时打开主菜单，与主城 NPC 对话即可快速开荒！"
+  void-rescued: "&e你掉出了高空平台，已自动安全传送回出生点！"
+  qq-lobby-wait-prompt: "&b[QQ验证] &f请加入 QQ 群 &e{0} &f并在群内发送 &a绑定 {1} &7(或直接发 &a{1}&7)&f，验证通过后将自动原地解锁！"
+  qq-lobby-unlocked: "&a✔ QQ 绑定验证已通过！已为你解除限制，祝游戏愉快！"
+  pvp-fair-kit-equipped: "&e⚔ 已进入公平竞技模式：原背包已安全暂存，离开竞技场时自动还原。"
+  pvp-fair-kit-restored: "&a✔ 已为你安全还原进入竞技场前的原背包与装备！"
+  pvp-killstreak-broadcast: "&c⚔ &l[PVP播报] &e{0} &f在竞技场达成了 &6{1} 连杀&f！"
+  tech-machine-actionbar: "&b⚙ 已部署机器 &f{0} &7| &e右键可打开机器状态与电源面板"
+  clearlag-warning: "&e🧹 [系统清理] 地面无主普通掉落物将在 30 秒后清理（科技物品与命名/附魔物品受保护）。"
+  clearlag-done: "&a🧹 [系统清理] 已清理 &f{0} &a个无主普通掉落物。"
+  backup-done: "&a💾 SQLite 数据库已安全备份至: &fbackups/{0}"
+  backup-failed: "&c数据库备份失败: &f{0}"
   help-header: "&b&l=== SkyBlock+ 帮助菜单 ==="
   help-lines:
     - "&e/is &7- 打开综合主菜单 (或按 Shift+F)"

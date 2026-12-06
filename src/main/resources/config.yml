@@ -10,6 +10,7 @@ language:
 gui:
   play-sounds: true
   shift-f-open-menu: true
+  give-menu-item: true
 
 auth:
   enabled: true
@@ -28,6 +29,7 @@ utilities:
 qq-bind:
   enabled: true
   offline-only: true
+  kick-on-join: true
   bypass-ops: true
   group-id: 1139200529
   group-display: "1139200529"
@@ -95,6 +97,7 @@ pvp-arena:
   world-name: "skyblock_pvp"
   radius: 40
   keep-inventory: true
+  fair-kit-enabled: false
   kill-reward-coins: 50.0
   kill-reward-crystals: 1
   kill-cooldown-seconds: 120
@@ -146,3 +149,13 @@ skytech:
   tick-interval-ticks: 20
   require-research: true
   coal-generator-consumes-fuel: false
+
+backup:
+  enabled: true
+  interval-hours: 24
+  keep-count: 7
+
+performance:
+  clear-drops-enabled: true
+  clear-drops-interval-minutes: 10
+  max-mobs-per-chunk: 40

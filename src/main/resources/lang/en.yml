@@ -25,6 +25,10 @@ gui:
 
 hub:
   title: "&8✦ SkyBlock+ Main Hub ✦"
+  menu-compass-name: "&b✦ SkyBlock+ Menu Compass &7(Right-Click)"
+  menu-compass-lore:
+    - "&7Right-click or press &eShift + F &7to open SkyBlock+ Hub"
+    - "&8(Protected item — cannot be dropped)"
   island-card-title: "&a🏝 My Island"
   island-card-create-title: "&a🌱 Create Island"
   island-card-create-lore:
@@ -331,6 +335,10 @@ extra:
   trade-ready-on: "&a✔ Ready to Trade"
   trade-ready-off: "&e⏳ Click to Confirm"
   trade-cancel: "&c✖ Cancel Trade"
+  pvp-top-title: "&8🏆 PvP Arena Kill Leaderboard"
+  pvp-top-lore:
+    - "&7Total Kills: &c{0}"
+    - "&7Best Streak: &6{1}"
 
 roles:
   OWNER: "&4Owner"
@@ -444,6 +452,13 @@ border:
 members:
   title: "&8👥 Island Members"
   coops-title: "&8🤝 Co-ops & Banned Players"
+  invite-btn: "&a➕ Invite Online Player"
+  invite-btn-lore:
+    - "&7Browse online players you can invite"
+    - "&eClick any head to send an island invite"
+  invite-gui-title: "&8🤝 Invite Online Player"
+  invite-entry-lore:
+    - "&aClick to send island invite"
   entry-lore:
     - "&7Role: {0}"
     - "&aLeft-Click &7- Promote"
@@ -472,6 +487,10 @@ tech:
   locked: "&c🔒 Locked (Click to research for {0} XP Levels)"
   craft-btn: "&a⚒ Craft This Item"
   recipe-hint: "&7Craft with this 3x3 recipe via workbench or guide"
+  hint-generator: "&e⚡ Usage: Place to generate power; right-click for status"
+  hint-electric-machine: "&b🔌 Usage: Place to run automatically; right-click to toggle/inspect"
+  hint-multiblock: "&6🛠 Usage: Place and right-click with raw materials to process"
+  hint-tool: "&d🪄 Usage: Hold or right-click to activate SkyTech tool"
   categories:
     RESOURCES: "&6Resources & Dusts"
     MULTIBLOCKS: "&cMultiblock Machines"
@@ -494,8 +513,8 @@ auction:
   title: "&8🏷 Auction House"
   list-hand: "&a➕ List Held Item"
   list-hand-lore:
-    - "&7Command: &e/sb auction sell <price> [buyNow]"
-    - "&7Click for instructions"
+    - "&aLeft-Click &7- Quick-list held item for &6100 Coins"
+    - "&eRight-Click &7- View custom price command usage"
   item-lore:
     - "&7Seller: &f{0}"
     - "&7Current Bid: &6{1} Coins"
@@ -697,6 +716,21 @@ messages:
   enchant-hold-item: "&cHold a tool or weapon in your main hand first!"
   enchant-incompatible: "&cYour held item is not compatible with this enchant!"
   enchant-max: "&eThis enchant is already at max level on your item!"
+  auction-empty-hand: "&cHold the item you want to auction in your main hand first!"
+  welcome-title: "&b&l✦ Welcome to SkyBlock+ ✦"
+  welcome-subtitle: "&fRight-click &bMenu Compass &for press &eShift+F"
+  welcome-chat-guide: "&b[Guide] &fRight-click your &eMenu Compass&f, press &eShift+F&f, or type &e/menu &fanytime to open the Hub!"
+  void-rescued: "&eYou fell out of bounds and were safely teleported back to spawn!"
+  qq-lobby-wait-prompt: "&b[QQ Verify] &fJoin QQ Group &e{0} &fand send &a绑定 {1} &7(or just &a{1}&7)&f to unlock immediately!"
+  qq-lobby-unlocked: "&a✔ QQ verification succeeded! Your account is now unlocked."
+  pvp-fair-kit-equipped: "&e⚔ Fair PvP Kit equipped! Your original gear is safely stored until you leave."
+  pvp-fair-kit-restored: "&a✔ Your original inventory and armor have been restored!"
+  pvp-killstreak-broadcast: "&c⚔ &l[PvP] &e{0} &freached a &6{1} killstreak&f in the PvP Arena!"
+  tech-machine-actionbar: "&b⚙ Deployed &f{0} &7| &eRight-click to view status & power"
+  clearlag-warning: "&e🧹 [ClearLag] Unprotected ground drops will be cleared in 30s (SkyTech & named/enchanted items are safe)."
+  clearlag-done: "&a🧹 [ClearLag] Cleared &f{0} &aground item drops."
+  backup-done: "&a💾 SQLite database backed up to: &fbackups/{0}"
+  backup-failed: "&cDatabase backup failed: &f{0}"
   help-header: "&b&l=== SkyBlock+ Help ==="
   help-lines:
     - "&e/is &7- Open Main Hub Menu (or press Shift+F)"
