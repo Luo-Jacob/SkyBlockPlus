@@ -69,9 +69,9 @@ public class ConfigManager {
     public String getOneBotApiToken() { return config.getString("qq-bind.onebot-api-token", ""); }
 
     // Lobby
-    public String getLobbyWorld() { return config.getString("lobby.world", "world"); }
+    public String getLobbyWorld() { return config.getString("lobby.world", "skyblock_lobby"); }
     public double getLobbyX() { return config.getDouble("lobby.x", 0.5); }
-    public double getLobbyY() { return config.getDouble("lobby.y", 120.0); }
+    public double getLobbyY() { return config.getDouble("lobby.y", 100.0); }
     public double getLobbyZ() { return config.getDouble("lobby.z", 0.5); }
     public float getLobbyYaw() { return (float) config.getDouble("lobby.yaw", 0.0); }
     public float getLobbyPitch() { return (float) config.getDouble("lobby.pitch", 0.0); }

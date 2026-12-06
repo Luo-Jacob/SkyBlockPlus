@@ -2,11 +2,15 @@ package com.skyblockplus.lobby;
 
 import com.skyblockplus.SkyBlockPlusPlugin;
 import com.skyblockplus.config.ConfigManager;
+import com.skyblockplus.island.VoidChunkGenerator;
 import com.skyblockplus.lang.LangManager;
 import com.skyblockplus.storage.DatabaseManager;
 import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
+import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -104,20 +108,43 @@ public class LobbyManager implements Listener {
         }
     }
 
+    public World ensureLobbyWorld() {
+        String worldName = config.getLobbyWorld();
+        World w = Bukkit.getWorld(worldName);
+        if (w == null) {
+            WorldCreator wc = new WorldCreator(worldName);
+            wc.environment(World.Environment.NORMAL);
+            if (!"world".equalsIgnoreCase(worldName)) {
+                wc.generator(new VoidChunkGenerator());
+                wc.generateStructures(false);
+            }
+            w = wc.createWorld();
+        }
+        if (w != null && !"world".equalsIgnoreCase(w.getName())) {
+            w.setDifficulty(Difficulty.NORMAL);
+            w.setPVP(false);
+            w.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+            w.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+            w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            w.setTime(6000L);
+        }
+        return w;
+    }
+
     public void ensureBuiltOnStartup() {
-        boolean alreadyBuilt = hasMetaFlag("lobby_built");
-        if (alreadyBuilt || !config.isLobbyAutoBuildOnStartup()) {
-            Location current = getLobbySpawn();
-            if (current != null && current.getWorld() != null) {
-                current.getWorld().setSpawnLocation(current);
+        World w = ensureLobbyWorld();
+        if (w == null) return;
+
+        loadLobbySpawn();
+        boolean needsBuild = config.isLobbyAutoBuildOnStartup()
+                && (!hasMetaFlag("lobby_built") || lobbySpawn == null || lobbySpawn.getWorld() == null
+                || !lobbySpawn.getWorld().equals(w));
+        if (!needsBuild) {
+            if (lobbySpawn != null && lobbySpawn.getWorld() != null) {
+                lobbySpawn.getWorld().setSpawnLocation(lobbySpawn);
             }
             return;
         }
-        World w = Bukkit.getWorld(config.getLobbyWorld());
-        if (w == null && !Bukkit.getWorlds().isEmpty()) {
-            w = Bukkit.getWorlds().get(0);
-        }
-        if (w == null) return;
 
         Location center = new Location(w, config.getLobbyX(), config.getLobbyY(), config.getLobbyZ(),
                 config.getLobbyYaw(), config.getLobbyPitch());
@@ -134,7 +161,7 @@ public class LobbyManager implements Listener {
             plugin.getNpcManager().createNpc(new Location(w, cx + 6.5, cy + 1.5, cz - 6.5, 45f, 0f), NpcType.MARKET, null);
             plugin.getNpcManager().createNpc(new Location(w, cx - 6.5, cy + 1.5, cz - 6.5, -45f, 0f), NpcType.PVP_ARENA, null);
         }
-        plugin.getLogger().info("Auto-built preset Sanctuary Lobby in primary world '" + w.getName()
+        plugin.getLogger().info("Auto-built preset Sanctuary Lobby in void dimension '" + w.getName()
                 + "' at " + spawn.getBlockX() + "," + spawn.getBlockY() + "," + spawn.getBlockZ());
     }
 
@@ -168,9 +195,14 @@ public class LobbyManager implements Listener {
     }
 
     public boolean isInLobby(Location loc) {
+        if (loc == null || loc.getWorld() == null) return false;
+        String lobbyWorldName = config.getLobbyWorld();
+        if (!"world".equalsIgnoreCase(lobbyWorldName) && loc.getWorld().getName().equalsIgnoreCase(lobbyWorldName)) {
+            return true;
+        }
         Location spawn = getLobbySpawn();
         int radius = config.getLobbyProtectRadius();
-        if (spawn == null || loc == null || radius <= 0) return false;
+        if (spawn == null || radius <= 0) return false;
         if (!spawn.getWorld().equals(loc.getWorld())) return false;
         return Math.abs(loc.getBlockX() - spawn.getBlockX()) <= radius
                 && Math.abs(loc.getBlockZ() - spawn.getBlockZ()) <= radius;
@@ -271,9 +303,10 @@ public class LobbyManager implements Listener {
         if (to == null || to.getY() >= 40.0) return;
         Location spawn = getLobbySpawn();
         if (spawn == null || spawn.getWorld() == null || !spawn.getWorld().equals(to.getWorld())) return;
+        boolean dedicatedVoidLobby = !"world".equalsIgnoreCase(config.getLobbyWorld());
         int checkRadius = Math.max(40, config.getLobbyProtectRadius() + 20);
-        if (Math.abs(to.getBlockX() - spawn.getBlockX()) <= checkRadius
-                && Math.abs(to.getBlockZ() - spawn.getBlockZ()) <= checkRadius) {
+        if (dedicatedVoidLobby || (Math.abs(to.getBlockX() - spawn.getBlockX()) <= checkRadius
+                && Math.abs(to.getBlockZ() - spawn.getBlockZ()) <= checkRadius)) {
             Player p = event.getPlayer();
             p.setFallDistance(0f);
             p.teleport(spawn);
