@@ -526,6 +526,8 @@ dimensions:
   nether: "&cNether"
   end: "&dThe End"
   skyblock: "&bSkyBlock"
+  lobby: "&b🏛 Lobby"
+  pvp: "&c⚔ PvP Arena"
 
 messages:
   no-permission: "&cYou do not have permission to do that."

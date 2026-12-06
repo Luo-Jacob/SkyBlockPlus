@@ -66,12 +66,10 @@ public class AuthListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event) {
+        // Players' set bed or respawn anchor overrides the default Lobby respawn
         if (event.isBedSpawn() || event.isAnchorSpawn() || plugin.getLobbyManager() == null) return;
         org.bukkit.Location spawn = plugin.getLobbyManager().getLobbySpawn();
-        if (spawn == null || spawn.getWorld() == null) return;
-        Player p = event.getPlayer();
-        boolean inPvp = plugin.getPvpArenaManager() != null && plugin.getPvpArenaManager().isInArena(p.getLocation());
-        if (inPvp || p.getWorld().equals(spawn.getWorld())) {
+        if (spawn != null && spawn.getWorld() != null) {
             event.setRespawnLocation(spawn);
         }
     }

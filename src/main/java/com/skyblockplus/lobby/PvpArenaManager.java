@@ -2,22 +2,33 @@ package com.skyblockplus.lobby;
 
 import com.skyblockplus.SkyBlockPlusPlugin;
 import com.skyblockplus.config.ConfigManager;
+import com.skyblockplus.island.VoidChunkGenerator;
 import com.skyblockplus.lang.LangManager;
 import com.skyblockplus.storage.DatabaseManager;
 import org.bukkit.*;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PvpArenaManager implements Listener {
@@ -34,6 +45,27 @@ public class PvpArenaManager implements Listener {
         this.lang = lang;
         this.db = db;
         loadArenaSpawn();
+    }
+
+    public World ensurePvpWorld() {
+        String worldName = config.getPvpArenaWorldName();
+        World w = Bukkit.getWorld(worldName);
+        if (w == null) {
+            WorldCreator wc = new WorldCreator(worldName);
+            wc.environment(World.Environment.NORMAL);
+            wc.generator(new VoidChunkGenerator());
+            wc.generateStructures(false);
+            w = wc.createWorld();
+        }
+        if (w != null) {
+            w.setDifficulty(Difficulty.NORMAL);
+            w.setPVP(true);
+            w.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+            w.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+            w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            w.setTime(6000L);
+        }
+        return w;
     }
 
     public void loadArenaSpawn() {
@@ -78,27 +110,34 @@ public class PvpArenaManager implements Listener {
             ps.executeUpdate();
         } catch (SQLException ignored) {
         }
+        if (loc.getWorld() != null) {
+            loc.getWorld().setSpawnLocation(loc);
+        }
     }
 
     public void ensureBuiltOnStartup() {
-        if (!config.isPvpArenaEnabled() || !config.isPvpAutoBuildOnStartup() || hasMetaFlag("pvp_built")) {
+        if (!config.isPvpArenaEnabled()) {
             return;
         }
-        Location lobby = plugin.getLobbyManager() != null ? plugin.getLobbyManager().getLobbySpawn() : null;
-        World w = lobby != null && lobby.getWorld() != null ? lobby.getWorld() : Bukkit.getWorld(config.getLobbyWorld());
-        if (w == null && !Bukkit.getWorlds().isEmpty()) {
-            w = Bukkit.getWorlds().get(0);
-        }
-        if (w == null) return;
+        World pvpWorld = ensurePvpWorld();
+        if (pvpWorld == null) return;
 
-        int baseX = lobby != null ? lobby.getBlockX() : (int) config.getLobbyX();
-        int baseY = lobby != null ? Math.max(64, lobby.getBlockY() - 1) : Math.max(64, (int) config.getLobbyY());
-        int baseZ = lobby != null ? lobby.getBlockZ() : (int) config.getLobbyZ();
-        Location center = new Location(w, baseX + config.getPvpOffsetX(), baseY, baseZ + config.getPvpOffsetZ());
+        loadArenaSpawn();
+        boolean needsBuild = config.isPvpAutoBuildOnStartup()
+                && (!hasMetaFlag("pvp_built") || arenaSpawn == null || arenaSpawn.getWorld() == null
+                || !arenaSpawn.getWorld().equals(pvpWorld));
+        if (!needsBuild) {
+            if (arenaSpawn != null && arenaSpawn.getWorld() != null) {
+                arenaSpawn.getWorld().setSpawnLocation(arenaSpawn);
+            }
+            return;
+        }
+
+        Location center = new Location(pvpWorld, 0.0, 100.0, 0.0);
         Location spawn = PresetMapBuilder.buildPvpArena(center);
         saveArenaSpawn(spawn);
         setMetaFlag("pvp_built");
-        plugin.getLogger().info("Auto-built preset PvP Colosseum Arena in primary world '" + w.getName()
+        plugin.getLogger().info("Auto-built preset PvP Colosseum Arena in dedicated dimension '" + pvpWorld.getName()
                 + "' at " + spawn.getBlockX() + "," + spawn.getBlockY() + "," + spawn.getBlockZ());
     }
 
@@ -124,10 +163,13 @@ public class PvpArenaManager implements Listener {
     }
 
     public boolean isInArena(Location loc) {
+        if (!config.isPvpArenaEnabled() || loc == null || loc.getWorld() == null) return false;
+        if (loc.getWorld().getName().equalsIgnoreCase(config.getPvpArenaWorldName())) {
+            return true;
+        }
         Location spawn = getArenaSpawn();
         int radius = config.getPvpArenaRadius();
-        if (!config.isPvpArenaEnabled() || spawn == null || loc == null || loc.getWorld() == null) return false;
-        if (!spawn.getWorld().equals(loc.getWorld())) return false;
+        if (spawn == null || spawn.getWorld() == null || !spawn.getWorld().equals(loc.getWorld())) return false;
         return Math.abs(loc.getBlockX() - spawn.getBlockX()) <= radius
                 && Math.abs(loc.getBlockZ() - spawn.getBlockZ()) <= radius;
     }
@@ -163,6 +205,82 @@ public class PvpArenaManager implements Listener {
     public void onPlace(BlockPlaceEvent event) {
         if (!event.getPlayer().hasPermission("skyblockplus.admin") && isInArena(event.getBlock().getLocation())) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        if (!event.getPlayer().hasPermission("skyblockplus.admin") && isInArena(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucketFill(PlayerBucketFillEvent event) {
+        if (!event.getPlayer().hasPermission("skyblockplus.admin") && isInArena(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        if (isInArena(event.getLocation())) {
+            event.blockList().clear();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        if (isInArena(event.getBlock().getLocation())) {
+            event.blockList().clear();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onIgnite(BlockIgniteEvent event) {
+        if (isInArena(event.getBlock().getLocation())) {
+            if (event.getPlayer() == null || !event.getPlayer().hasPermission("skyblockplus.admin")) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        if (isInArena(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSpread(BlockSpreadEvent event) {
+        if (isInArena(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onHangingBreak(HangingBreakByEntityEvent event) {
+        if (isInArena(event.getEntity().getLocation())) {
+            if (!(event.getRemover() instanceof Player p) || !p.hasPermission("skyblockplus.admin")) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityChangeBlock(EntityChangeBlockEvent event) {
+        if (isInArena(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onCreatureSpawn(CreatureSpawnEvent event) {
+        if (event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM && isInArena(event.getLocation())) {
+            if (event.getEntity() instanceof Monster || event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.COMMAND) {
+                event.setCancelled(true);
+            }
         }
     }
 

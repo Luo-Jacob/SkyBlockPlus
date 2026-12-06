@@ -88,6 +88,7 @@ class AuthAndQQTest {
             assertEquals("1139200529", yaml.getString("qq-bind.group-display"));
             assertTrue(yaml.getBoolean("lobby.auto-build-on-startup"));
             assertTrue(yaml.getBoolean("pvp-arena.auto-build-on-startup"));
+            assertEquals("skyblock_pvp", yaml.getString("pvp-arena.world-name"));
         } catch (Exception e) {
             fail(e);
         }

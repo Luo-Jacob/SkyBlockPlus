@@ -92,8 +92,7 @@ crates:
 pvp-arena:
   enabled: true
   auto-build-on-startup: true
-  offset-x: 0
-  offset-z: 260
+  world-name: "skyblock_pvp"
   radius: 40
   keep-inventory: true
   kill-reward-coins: 50.0

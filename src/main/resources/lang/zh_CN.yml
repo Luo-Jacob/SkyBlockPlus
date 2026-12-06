@@ -526,6 +526,8 @@ dimensions:
   nether: "&c下界"
   end: "&d末地"
   skyblock: "&b空岛世界"
+  lobby: "&b🏛 主城"
+  pvp: "&c⚔ PVP竞技场"
 
 messages:
   no-permission: "&c你没有权限执行此操作。"

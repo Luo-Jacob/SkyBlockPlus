@@ -26,7 +26,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
   - 内置 `/register`、`/login`、`/changepassword` 密码登录与同 IP 会话恢复。
   - 针对离线账号内置 **OneBot v11** HTTP Webhook (`127.0.0.1:28080/onebot/event`，兼容 NapCatQQ / Lagrange.OneBot / LLOneBot)，默认 QQ 群 `1139200529`，支持在群内发送 `绑定 <6位验证码>` 或直接发送 `6位验证码` 绑定，并支持 `GET` 探活、详细调试日志与 `/is qq status` / `/is qq test` / `/is qq approve`；OP 管理员自动跳过绑定，并可通过 `/is qq`（或在 `/sb config` 入口）打开 QQ 绑定管理 UI。
 - **主城、原生村民 NPC 与 PvP 竞技场 / Lobby, Native NPCs & PvP Arena**
-  - 首次启动自动在主世界同世界预设生成美化主城（附带 4 名引导 NPC）与美化圆形 PvP 竞技场，并强制同步世界出生点与首次进服出生位置；也支持 `/sb buildlobby` 与 `/sb buildpvp` 手动重建。
+  - 首次启动自动在主城世界预设生成美化主城（附带 4 名引导 NPC），并在独立虚空维度 `skyblock_pvp` 中生成受全面防破坏保护的圆形 PvP 竞技场；默认重生点锁定主城（玩家设置的床与重生锚可覆盖）；也支持 `/sb buildlobby` 与 `/sb buildpvp` 手动重建。
   - 玩家可通过 `/is pvp` 快速前往竞技场，击杀可获得金币与水晶奖励（带冷却防刷与死亡保留物品开关）。
 - **扩展玩法 / Extended Progression & Economy**
   - **每周资源世界**（默认岛屿等级 `> 50` 准入，自动定时重置）

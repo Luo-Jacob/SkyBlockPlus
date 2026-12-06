@@ -348,6 +348,12 @@ public class UtilityManager {
 
     public String getColoredDimensionName(World world, String language) {
         if (world == null) return "";
+        if (world.getName().equalsIgnoreCase(config.getPvpArenaWorldName())) {
+            return lang.getRaw(language, "dimensions.pvp");
+        }
+        if (world.getName().equalsIgnoreCase(config.getLobbyWorld())) {
+            return lang.getRaw(language, "dimensions.lobby");
+        }
         if (world.getName().toLowerCase().contains("skyblock")) {
             return lang.getRaw(language, "dimensions.skyblock");
         }

@@ -113,8 +113,7 @@ public class ConfigManager {
     // PvP Arena
     public boolean isPvpArenaEnabled() { return config.getBoolean("pvp-arena.enabled", true); }
     public boolean isPvpAutoBuildOnStartup() { return config.getBoolean("pvp-arena.auto-build-on-startup", true); }
-    public int getPvpOffsetX() { return config.getInt("pvp-arena.offset-x", 0); }
-    public int getPvpOffsetZ() { return config.getInt("pvp-arena.offset-z", 260); }
+    public String getPvpArenaWorldName() { return config.getString("pvp-arena.world-name", "skyblock_pvp"); }
     public int getPvpArenaRadius() { return Math.max(5, config.getInt("pvp-arena.radius", 40)); }
     public boolean isPvpArenaKeepInventory() { return config.getBoolean("pvp-arena.keep-inventory", true); }
     public double getPvpKillRewardCoins() { return Math.max(0.0, config.getDouble("pvp-arena.kill-reward-coins", 50.0)); }
