@@ -1,0 +1,147 @@
+# SkyBlock+ Island Shop & Market Configuration
+# Reload with /sb reload or /menu reload
+items:
+  grass_block:
+    material: GRASS_BLOCK
+    name_zh: "草方块"
+    name_en: "Grass Block"
+    buy: 15.0
+    sell: 3.0
+  dirt:
+    material: DIRT
+    name_zh: "泥土"
+    name_en: "Dirt"
+    buy: 8.0
+    sell: 2.0
+  sand:
+    material: SAND
+    name_zh: "沙子"
+    name_en: "Sand"
+    buy: 10.0
+    sell: 2.0
+  gravel:
+    material: GRAVEL
+    name_zh: "沙砾"
+    name_en: "Gravel"
+    buy: 10.0
+    sell: 2.0
+  cobblestone:
+    material: COBBLESTONE
+    name_zh: "圆石"
+    name_en: "Cobblestone"
+    buy: 4.0
+    sell: 1.0
+  oak_sapling:
+    material: OAK_SAPLING
+    name_zh: "橡树树苗"
+    name_en: "Oak Sapling"
+    buy: 20.0
+    sell: 4.0
+  spruce_sapling:
+    material: SPRUCE_SAPLING
+    name_zh: "云杉树苗"
+    name_en: "Spruce Sapling"
+    buy: 20.0
+    sell: 4.0
+  water_bucket:
+    material: WATER_BUCKET
+    name_zh: "水桶"
+    name_en: "Water Bucket"
+    buy: 50.0
+    sell: 10.0
+  lava_bucket:
+    material: LAVA_BUCKET
+    name_zh: "岩浆桶"
+    name_en: "Lava Bucket"
+    buy: 80.0
+    sell: 15.0
+  ice:
+    material: ICE
+    name_zh: "冰块"
+    name_en: "Ice"
+    buy: 35.0
+    sell: 6.0
+  wheat_seeds:
+    material: WHEAT_SEEDS
+    name_zh: "小麦种子"
+    name_en: "Wheat Seeds"
+    buy: 12.0
+    sell: 2.0
+  sugar_cane:
+    material: SUGAR_CANE
+    name_zh: "甘蔗"
+    name_en: "Sugar Cane"
+    buy: 25.0
+    sell: 5.0
+  cactus:
+    material: CACTUS
+    name_zh: "仙人掌"
+    name_en: "Cactus"
+    buy: 25.0
+    sell: 5.0
+  bone_meal:
+    material: BONE_MEAL
+    name_zh: "骨粉"
+    name_en: "Bone Meal"
+    buy: 18.0
+    sell: 4.0
+  coal:
+    material: COAL
+    name_zh: "煤炭"
+    name_en: "Coal"
+    buy: 16.0
+    sell: 4.0
+  iron_ingot:
+    material: IRON_INGOT
+    name_zh: "铁锭"
+    name_en: "Iron Ingot"
+    buy: 45.0
+    sell: 12.0
+  gold_ingot:
+    material: GOLD_INGOT
+    name_zh: "金锭"
+    name_en: "Gold Ingot"
+    buy: 65.0
+    sell: 18.0
+  redstone:
+    material: REDSTONE
+    name_zh: "红石粉"
+    name_en: "Redstone Dust"
+    buy: 25.0
+    sell: 6.0
+  lapis_lazuli:
+    material: LAPIS_LAZULI
+    name_zh: "青金石"
+    name_en: "Lapis Lazuli"
+    buy: 25.0
+    sell: 6.0
+  diamond:
+    material: DIAMOND
+    name_zh: "钻石"
+    name_en: "Diamond"
+    buy: 260.0
+    sell: 80.0
+  emerald:
+    material: EMERALD
+    name_zh: "绿宝石"
+    name_en: "Emerald"
+    buy: 300.0
+    sell: 90.0
+  ender_pearl:
+    material: ENDER_PEARL
+    name_zh: "末影珍珠"
+    name_en: "Ender Pearl"
+    buy: 90.0
+    sell: 20.0
+  blaze_rod:
+    material: BLAZE_ROD
+    name_zh: "烈焰棒"
+    name_en: "Blaze Rod"
+    buy: 120.0
+    sell: 25.0
+  sponge:
+    material: SPONGE
+    name_zh: "海绵"
+    name_en: "Sponge"
+    buy: 150.0
+    sell: 30.0

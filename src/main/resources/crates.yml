@@ -1,0 +1,121 @@
+# SkyBlock+ Mystery Crates Configuration
+# Reload with /sb reload or /menu reload
+crates:
+  COMMON:
+    coin-cost: 200.0
+    crystal-cost: 2
+    rewards:
+      r1:
+        name_zh: "&6300 金币"
+        name_en: "&6300 Coins"
+        icon: GOLD_NUGGET
+        weight: 30
+        coins: 300.0
+      r2:
+        name_zh: "&f铁锭 × 16"
+        name_en: "&f16x Iron Ingot"
+        icon: IRON_INGOT
+        weight: 25
+        item: IRON_INGOT
+        amount: 16
+      r3:
+        name_zh: "&a骨粉 × 16"
+        name_en: "&a16x Bone Meal"
+        icon: BONE_MEAL
+        weight: 20
+        item: BONE_MEAL
+        amount: 16
+      r4:
+        name_zh: "&b3 水晶"
+        name_en: "&b3 Crystals"
+        icon: AMETHYST_SHARD
+        weight: 15
+        crystals: 3
+      r5:
+        name_zh: "&7科技磨石机"
+        name_en: "&7SkyTech Grind Stone"
+        icon: GRINDSTONE
+        weight: 10
+        tech_id: GRIND_STONE
+  RARE:
+    coin-cost: 600.0
+    crystal-cost: 5
+    rewards:
+      r1:
+        name_zh: "&61000 金币"
+        name_en: "&61000 Coins"
+        icon: GOLD_INGOT
+        weight: 25
+        coins: 1000.0
+      r2:
+        name_zh: "&b8 水晶"
+        name_en: "&b8 Crystals"
+        icon: AMETHYST_CLUSTER
+        weight: 20
+        crystals: 8
+      r3:
+        name_zh: "&b钻石 × 6"
+        name_en: "&b6x Diamond"
+        icon: DIAMOND
+        weight: 20
+        item: DIAMOND
+        amount: 6
+      r4:
+        name_zh: "&a连锁伐木斧"
+        name_en: "&aSkyTech Lumber Axe"
+        icon: DIAMOND_AXE
+        weight: 15
+        tech_id: LUMBER_AXE
+      r5:
+        name_zh: "&b疾风护身符"
+        name_en: "&bTalisman of Speed"
+        icon: FEATHER
+        weight: 12
+        tech_id: TALISMAN_SPEED
+      r6:
+        name_zh: "&b太阳能发电机"
+        name_en: "&bSolar Generator"
+        icon: DAYLIGHT_DETECTOR
+        weight: 8
+        tech_id: SOLAR_GENERATOR
+  EPIC:
+    coin-cost: 1500.0
+    crystal-cost: 12
+    rewards:
+      r1:
+        name_zh: "&63000 金币"
+        name_en: "&63000 Coins"
+        icon: GOLD_BLOCK
+        weight: 20
+        coins: 3000.0
+      r2:
+        name_zh: "&b20 水晶"
+        name_en: "&b20 Crystals"
+        icon: AMETHYST_CLUSTER
+        weight: 20
+        crystals: 20
+      r3:
+        name_zh: "&d下界合金锭 × 2"
+        name_en: "&d2x Netherite Ingot"
+        icon: NETHERITE_INGOT
+        weight: 15
+        item: NETHERITE_INGOT
+        amount: 2
+      r4:
+        name_zh: "&c爆破 3×3 镐"
+        name_en: "&cExplosive Pickaxe"
+        icon: NETHERITE_PICKAXE
+        weight: 15
+        tech_id: EXPLOSIVE_PICKAXE
+      r5:
+        name_zh: "&b自动刷石矿机"
+        name_en: "&bAuto-Cobble Ore Miner"
+        icon: OBSERVER
+        weight: 15
+        tech_id: AUTO_COBBLE_MINER
+      r6:
+        name_zh: "&d大型科技背包 (36格)"
+        name_en: "&dLarge Backpack (36 slots)"
+        icon: ENDER_CHEST
+        weight: 15
+        tech_id: LARGE_BACKPACK

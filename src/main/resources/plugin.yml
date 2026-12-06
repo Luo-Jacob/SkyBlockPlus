@@ -1,0 +1,59 @@
+name: SkyBlockPlus
+version: '${version}'
+main: com.skyblockplus.SkyBlockPlusPlugin
+api-version: '26.3'
+authors: [ SkyBlockPlus ]
+description: Unified SkyBlock, SkyTech, Login/QQ-Bind, Lobby/NPC, Crates, ResourceWorld, Economy & Bilingual GUI Plugin for Paper 26.3
+softdepend: [ Vault, Essentials, PlaceholderAPI ]
+load: POSTWORLD
+
+commands:
+  skyblock:
+    description: Open SkyBlock+ main menu or run island commands
+    aliases: [ is, island, sb, sbp ]
+    usage: /is [help]
+  skytech:
+    description: Open SkyTech guide or manage tech research
+    aliases: [ sf, tech, slimefun ]
+    usage: /skytech [guide|give]
+  menu:
+    description: Open SkyBlock+ unified hub menu
+    aliases: [ sbmenu, hub ]
+    usage: /menu [lang|reload]
+  login:
+    description: Log in to your account
+    aliases: [ l ]
+    usage: /login <password>
+  register:
+    description: Register your account
+    aliases: [ reg ]
+    usage: /register <password> <confirmPassword>
+  visit:
+    description: Visit an open SkyBlock island as a visitor
+    aliases: [ v ]
+    usage: /visit [player|island]
+  changepassword:
+    description: Change your account password
+    aliases: [ changepw, cpw ]
+    usage: /changepassword <oldPassword> <newPassword>
+  trade:
+    description: Safely trade items and coins with another player
+    aliases: [ tr ]
+    usage: /trade <player|accept>
+
+permissions:
+  skyblockplus.player:
+    description: Basic SkyBlock+ player access
+    default: true
+  skyblockplus.fly:
+    description: Allow flight on islands or via utility toggle
+    default: true
+  skyblockplus.heal:
+    description: Allow heal/feed utilities
+    default: true
+  skyblockplus.workbench:
+    description: Allow portable workbench/enderchest/trash
+    default: true
+  skyblockplus.admin:
+    description: Full SkyBlock+ administration permissions
+    default: op

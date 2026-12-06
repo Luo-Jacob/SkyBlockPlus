@@ -1,0 +1,136 @@
+package com.skyblockplus;
+
+import com.skyblockplus.storage.DatabaseManager;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class EnhancementsTest {
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void shopAndCratesConfigsLoadCleanly() throws Exception {
+        try (InputStream shopIn = getClass().getClassLoader().getResourceAsStream("shop.yml");
+             InputStream cratesIn = getClass().getClassLoader().getResourceAsStream("crates.yml")) {
+            assertNotNull(shopIn);
+            assertNotNull(cratesIn);
+            YamlConfiguration shop = YamlConfiguration.loadConfiguration(new InputStreamReader(shopIn, StandardCharsets.UTF_8));
+            YamlConfiguration crates = YamlConfiguration.loadConfiguration(new InputStreamReader(cratesIn, StandardCharsets.UTF_8));
+
+            assertNotNull(shop.getConfigurationSection("items"));
+            assertTrue(shop.getConfigurationSection("items").getKeys(false).size() >= 20);
+            assertNotNull(crates.getConfigurationSection("crates.COMMON.rewards"));
+            assertNotNull(crates.getConfigurationSection("crates.RARE.rewards"));
+            assertNotNull(crates.getConfigurationSection("crates.EPIC.rewards"));
+        }
+    }
+
+    @Test
+    void auctionClaimsTableSupportsInsertAndQuery() throws Exception {
+        DatabaseManager db = new DatabaseManager(tempDir.resolve("claims.db").toFile(), Logger.getLogger("ClaimsTest"));
+        db.init();
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "INSERT INTO auction_claims (player_uuid, item_base64, reason, created_at) VALUES (?, ?, ?, ?)")) {
+            ps.setString(1, "00000000-0000-0000-0000-000000000099");
+            ps.setString(2, "TEST_B64");
+            ps.setString(3, "Auction Won");
+            ps.setLong(4, System.currentTimeMillis());
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT reason FROM auction_claims WHERE player_uuid=?")) {
+            ps.setString(1, "00000000-0000-0000-0000-000000000099");
+            try (ResultSet rs = ps.executeQuery()) {
+                assertTrue(rs.next());
+                assertEquals("Auction Won", rs.getString("reason"));
+            }
+        }
+        try (ResultSet rs = db.getConnection().createStatement().executeQuery("PRAGMA table_info(islands)")) {
+            boolean hasEndClaimed = false;
+            while (rs.next()) {
+                if ("end_portal_claimed".equalsIgnoreCase(rs.getString("name"))) {
+                    hasEndClaimed = true;
+                }
+            }
+            assertTrue(hasEndClaimed, "islands table must contain end_portal_claimed");
+        }
+        db.close();
+    }
+
+    @Test
+    void titlesIncludeMilestonesAndEconomyTiers() {
+        assertEquals(10, com.skyblockplus.essentials.UtilityManager.TITLES.size());
+        assertNotNull(com.skyblockplus.essentials.UtilityManager.findTitle("NETHER_CONQUEROR"));
+        assertNotNull(com.skyblockplus.essentials.UtilityManager.findTitle("END_SOVEREIGN"));
+        assertEquals(101, com.skyblockplus.essentials.UtilityManager.findTitle("NETHER_CONQUEROR").requiredIslandLevel());
+        assertEquals(201, com.skyblockplus.essentials.UtilityManager.findTitle("END_SOVEREIGN").requiredIslandLevel());
+    }
+
+    @Test
+    void skillsOneBlockAndCustomEnchantsWork() {
+        assertEquals(100.0, com.skyblockplus.skills.SkillType.xpForNextLevel(1), 0.01);
+        assertTrue(com.skyblockplus.skills.SkillType.xpForNextLevel(5) > 200.0);
+
+        assertEquals(1, com.skyblockplus.island.OneBlockListener.getPhase(0));
+        assertEquals(2, com.skyblockplus.island.OneBlockListener.getPhase(50));
+        assertEquals(3, com.skyblockplus.island.OneBlockListener.getPhase(150));
+        assertEquals(4, com.skyblockplus.island.OneBlockListener.getPhase(300));
+        assertEquals(5, com.skyblockplus.island.OneBlockListener.getPhase(500));
+        assertEquals(6, com.skyblockplus.island.OneBlockListener.getPhase(800));
+
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.AUTO_SMELT.isCompatibleName("DIAMOND_PICKAXE"));
+        assertFalse(com.skyblockplus.enchants.CustomEnchant.AUTO_SMELT.isCompatibleName("DIAMOND_SWORD"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.LIFESTEAL.isCompatibleName("NETHERITE_SWORD"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.TELEKINESIS.isCompatibleName("IRON_HOE"));
+    }
+
+    @Test
+    void sellWandsChunkHoppersAndTradeSlotsWork() {
+        assertNotNull(com.skyblockplus.tech.TechRegistry.get("SELL_WAND_BASIC"));
+        assertNotNull(com.skyblockplus.tech.TechRegistry.get("SELL_WAND_GOLD"));
+        assertNotNull(com.skyblockplus.tech.TechRegistry.get("SELL_WAND_MYTHIC"));
+        assertNotNull(com.skyblockplus.tech.TechRegistry.get("CHUNK_HOPPER"));
+        assertNotNull(com.skyblockplus.tech.TechRegistry.get("AUTO_SELL_CHEST"));
+
+        assertEquals(16, com.skyblockplus.essentials.TradeManager.LEFT_OFFER_SLOTS.size());
+        assertEquals(16, com.skyblockplus.essentials.TradeManager.RIGHT_OFFER_SLOTS.size());
+        for (int slot : com.skyblockplus.essentials.TradeManager.LEFT_OFFER_SLOTS) {
+            assertTrue(com.skyblockplus.essentials.TradeManager.isLeftOfferSlot(slot));
+            assertFalse(com.skyblockplus.essentials.TradeManager.isRightOfferSlot(slot));
+        }
+    }
+
+    @Test
+    void visitorHasZeroIslandPermissionsAndPvpNpcExists() {
+        assertNotNull(com.skyblockplus.lobby.NpcType.PVP_ARENA);
+        com.skyblockplus.island.Island island = new com.skyblockplus.island.Island(
+                9, 0, "Test", java.util.UUID.randomUUID(), com.skyblockplus.island.IslandTemplate.CLASSIC_OAK,
+                0, 0, "skyblock_world", 0, 100, 0, 0, 0, 0, 0, 0, "BLUE", 0, 0, 0, 0, 0);
+        java.util.UUID visitor = java.util.UUID.randomUUID();
+        for (com.skyblockplus.island.IslandFlag flag : com.skyblockplus.island.IslandFlag.values()) {
+            if (flag.getType() == com.skyblockplus.island.IslandFlag.Type.PROTECTION) {
+                assertFalse(island.hasPermission(visitor, flag), "Visitor must not have protection permission: " + flag);
+            }
+        }
+        assertEquals(32, island.getRadius(32));
+        assertEquals(64, island.getRadius(32) * 2);
+
+        assertEquals(12, com.skyblockplus.enchants.CustomEnchant.values().length);
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.SPEED_BOOTS.isCompatibleName("DIAMOND_BOOTS"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.NIGHT_VISION.isCompatibleName("NETHERITE_HELMET"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.HEALTH_BOOST.isCompatibleName("IRON_CHESTPLATE"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.SNIPER_BOW.isCompatibleName("BOW"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.VEIN_MINER.isCompatibleName("NETHERITE_PICKAXE"));
+    }
+}
