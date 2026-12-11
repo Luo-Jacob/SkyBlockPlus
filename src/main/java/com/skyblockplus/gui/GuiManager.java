@@ -252,7 +252,7 @@ public class GuiManager {
             gui.setItem(slots[i], new ItemBuilder(t.getIcon())
                     .name(lang, lang.format(player, t.getNameKey()))
                     .lore(lang, lang.formatList(player, t.getLoreKey()))
-                    .glow(t == IslandTemplate.ONE_BLOCK)
+                    .glow(t != IslandTemplate.CLASSIC_OAK)
                     .build(), e -> {
                 player.closeInventory();
                 if (regenMode) plugin.getIslandManager().regenerateIsland(player, t);

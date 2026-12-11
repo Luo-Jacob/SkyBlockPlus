@@ -146,19 +146,21 @@ templates:
   classic-lore:
     - "&7Traditional floating dirt island & oak tree"
     - "&7Balanced starter chest included"
-  desert-name: "&eDesert Oasis Island"
-  desert-lore:
-    - "&7Sandstone island with cactus, sugar cane & water"
-    - "&7Great for farming & redstone"
-  taiga-name: "&bSnowy Taiga Island"
-  taiga-lore:
-    - "&7Snowy spruce island with berries & packed ice"
-    - "&7Great for ice highways & high-altitude builds"
   oneblock-name: "&d🧱 OneBlock Island"
   oneblock-lore:
     - "&7Start on 1 infinitely regenerating core block"
     - "&7Progress through Plains, Caves, Jungle, Desert, Nether & End"
-    - "&7Random bonus chests & mobs included!"
+    - "&7Varied randomized bonus chests & mobs included!"
+  randomblock-name: "&6🎲 Random Block Island"
+  randomblock-lore:
+    - "&7Your core block turns into any random vanilla block"
+    - "&7Ores, wood, rare blocks & randomized treasure chests"
+    - "&7Pure RNG survival adventure!"
+  nineselect-name: "&b⊞ 9-Select-1 Random Island"
+  nineselect-lore:
+    - "&7Survive on a 3x3 grid of 9 random blocks"
+    - "&7Mine your best pick out of 9 — the other 8 blocks"
+    - "&7instantly reshuffle into brand-new random blocks!"
 
 panel:
   title: "&8⚙ Island Control Panel"
@@ -733,6 +735,8 @@ messages:
   backup-failed: "&cDatabase backup failed: &f{0}"
   afk-warning: "&e⏳ [AFK Protection] You have been inactive for a while and will be kicked in &c{0}s &eunless you move or interact!"
   afk-kick-reason: "&e&l[SkyBlock+ AFK Protection]\n&fKicked for being AFK too long. Simply rejoin anytime!"
+  randomblock-rare-roll: "&d🎲 [Lucky Roll] Rare block spawned: &6{0}&d!"
+  nineselect-refreshed: "&b⊞ [9-Select-1] All remaining 8 blocks reshuffled!"
   help-header: "&b&l=== SkyBlock+ Help ==="
   help-lines:
     - "&e/is &7- Open Main Hub Menu (or press Shift+F)"

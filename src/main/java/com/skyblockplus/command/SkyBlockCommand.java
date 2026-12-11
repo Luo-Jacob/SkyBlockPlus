@@ -433,7 +433,7 @@ public class SkyBlockCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase();
         if (args.length == 2) {
             return switch (sub) {
-                case "create" -> filterPrefix(List.of("CLASSIC_OAK", "ONE_BLOCK", "DESERT", "SNOW"), args[1]);
+                case "create" -> filterPrefix(List.of("CLASSIC_OAK", "ONE_BLOCK", "RANDOM_BLOCK", "NINE_SELECT_ONE"), args[1]);
                 case "pvp" -> filterPrefix(List.of("leave", "top"), args[1]);
                 case "auction", "ah" -> filterPrefix(List.of("sell"), args[1]);
                 case "trade" -> {

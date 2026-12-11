@@ -17,6 +17,7 @@ import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.world.PortalCreateEvent;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -222,6 +223,23 @@ public class IslandProtectionListener implements Listener {
             if (!checkFlag(attacker, event.getEntity().getLocation(), IslandFlag.MONSTER_DAMAGE)) {
                 event.setCancelled(true);
             }
+        } else if (isStrictVisitor(attacker, event.getEntity().getLocation())) {
+            event.setCancelled(true);
+            lang.sendMessage(attacker, "messages.visitor-denied");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onVehicleCollide(VehicleEntityCollisionEvent event) {
+        if (event.getEntity() instanceof Player p && isStrictVisitor(p, event.getVehicle().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityTarget(EntityTargetLivingEntityEvent event) {
+        if (event.getTarget() instanceof Player p && isStrictVisitor(p, p.getLocation())) {
+            event.setCancelled(true);
         }
     }
 
@@ -291,7 +309,11 @@ public class IslandProtectionListener implements Listener {
         Location to = event.getTo();
         if (to == null) return;
         Player player = event.getPlayer();
-        if (!islands.isSkyBlockWorld(to.getWorld())) return;
+        if (!islands.isSkyBlockWorld(to.getWorld())) {
+            if (!player.isCollidable()) player.setCollidable(true);
+            return;
+        }
+        syncVisitorCollision(player, to);
 
         // Void Teleport Protection (IridiumSkyblock-inspired enhancement)
         if (to.getY() < to.getWorld().getMinHeight() + 2) {
@@ -441,13 +463,22 @@ public class IslandProtectionListener implements Listener {
         Player p = event.getPlayer();
         if (!islands.isSkyBlockWorld(p.getWorld())) {
             p.setWorldBorder(null);
+            p.setCollidable(true);
             return;
         }
+        syncVisitorCollision(p, p.getLocation());
         Island at = islands.getIslandAt(p.getLocation());
         if (at == null) at = islands.getIsland(p);
         if (at != null) {
             islands.syncPlayerWorldBorder(p, at);
             islands.updateFlightForPlayer(p, at);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() != null) {
+            syncVisitorCollision(event.getPlayer(), event.getTo());
         }
     }
 
@@ -461,10 +492,23 @@ public class IslandProtectionListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player p = event.getPlayer();
+        syncVisitorCollision(p, p.getLocation());
         Island at = islands.getIslandAt(p.getLocation());
         if (at != null) {
             islands.syncPlayerWorldBorder(p, at);
             islands.updateFlightForPlayer(p, at);
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        event.getPlayer().setCollidable(true);
+    }
+
+    private void syncVisitorCollision(Player player, Location loc) {
+        boolean shouldCollide = !isStrictVisitor(player, loc);
+        if (player.isCollidable() != shouldCollide) {
+            player.setCollidable(shouldCollide);
         }
     }
 }

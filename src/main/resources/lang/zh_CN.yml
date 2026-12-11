@@ -146,19 +146,21 @@ templates:
   classic-lore:
     - "&7经典的泥土浮空岛与橡树"
     - "&7适合标准生存开局"
-  desert-name: "&e沙漠绿洲空岛"
-  desert-lore:
-    - "&7沙岩浮岛配合甘蔗、仙人掌与水源"
-    - "&7适合农业与红石发展"
-  taiga-name: "&b雪地松林空岛"
-  taiga-lore:
-    - "&7雪地云杉浮岛，附带甜浆果与冰块"
-    - "&7适合冰道与高空建造"
   oneblock-name: "&d🧱 单方块空岛 (OneBlock)"
   oneblock-lore:
     - "&7脚下 1 块无限刷新的核心方块"
     - "&7随挖掘次数从平原→矿洞→丛林→沙漠→下界→末地进阶"
-    - "&7随机刷出宝箱与生物，开局体验极佳！"
+    - "&7随机刷出多种多样的随机宝箱与生物！"
+  randomblock-name: "&6🎲 随机方块空岛"
+  randomblock-lore:
+    - "&7脚下核心方块每次挖掘都会随机变成"
+    - "&7全原版矿石、木材、稀缺方块或随机宝箱"
+    - "&7全凭欧气开荒，惊喜与奇遇并存！"
+  nineselect-name: "&b⊞ 九选一随机空岛"
+  nineselect-lore:
+    - "&7身处 3×3 九宫格随机空岛核心之上"
+    - "&7每次任选 9 格中的 1 个方块挖掘"
+    - "&7其余 8 格会瞬间全部洗牌重刷！留牌控盘极佳"
 
 panel:
   title: "&8⚙ 空岛控制面板"
@@ -733,6 +735,8 @@ messages:
   backup-failed: "&c数据库备份失败: &f{0}"
   afk-warning: "&e⏳ [挂机防护] 你已长时间无操作，若继续挂机将在 &c{0} 秒 &e后被移出服务器！"
   afk-kick-reason: "&e&l[SkyBlock+ 挂机防护]\n&f长时间挂机，重新加入即可"
+  randomblock-rare-roll: "&d🎲 [随机欧皇] 刷出了稀有方块: &6{0}&d！"
+  nineselect-refreshed: "&b⊞ [九选一] 其余 8 格已全部重新洗牌！"
   help-header: "&b&l=== SkyBlock+ 帮助菜单 ==="
   help-lines:
     - "&e/is &7- 打开综合主菜单 (或按 Shift+F)"

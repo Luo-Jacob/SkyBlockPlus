@@ -133,4 +133,38 @@ class EnhancementsTest {
         assertTrue(com.skyblockplus.enchants.CustomEnchant.SNIPER_BOW.isCompatibleName("BOW"));
         assertTrue(com.skyblockplus.enchants.CustomEnchant.VEIN_MINER.isCompatibleName("NETHERITE_PICKAXE"));
     }
+
+    @Test
+    void randomLootIsVariedTemplatesUpdatedAndNineGridMatches() {
+        var templates = java.util.Arrays.stream(com.skyblockplus.island.IslandTemplate.values()).map(Enum::name).toList();
+        assertEquals(4, templates.size());
+        assertTrue(templates.contains("CLASSIC_OAK"));
+        assertTrue(templates.contains("ONE_BLOCK"));
+        assertTrue(templates.contains("RANDOM_BLOCK"));
+        assertTrue(templates.contains("NINE_SELECT_ONE"));
+        assertFalse(templates.contains("DESERT_OASIS"));
+        assertFalse(templates.contains("TAIGA_PINE"));
+        assertEquals(com.skyblockplus.island.IslandTemplate.CLASSIC_OAK,
+                com.skyblockplus.island.IslandTemplate.fromString("DESERT_OASIS"));
+
+        java.util.Random rng = new java.util.Random(42L);
+        java.util.Set<String> signatures = new java.util.HashSet<>();
+        for (int i = 0; i < 12; i++) {
+            var loot = com.skyblockplus.island.OneBlockListener.rollBonusLoot(5, rng);
+            assertTrue(loot.size() >= 3 && loot.size() <= 6);
+            signatures.add(loot.toString());
+        }
+        assertTrue(signatures.size() >= 8, "Bonus chest rolls must be varied, got: " + signatures.size());
+
+        java.util.Set<String> blocks = new java.util.HashSet<>();
+        for (int i = 0; i < 40; i++) {
+            blocks.add(com.skyblockplus.island.OneBlockListener.pickRandomBlockName(rng));
+        }
+        assertTrue(blocks.size() >= 10, "Random block pool must yield varied blocks");
+
+        assertTrue(com.skyblockplus.island.OneBlockListener.isInNineSelectGrid(10, 100, -5, 10, 100, -5));
+        assertTrue(com.skyblockplus.island.OneBlockListener.isInNineSelectGrid(11, 100, -6, 10, 100, -5));
+        assertFalse(com.skyblockplus.island.OneBlockListener.isInNineSelectGrid(12, 100, -5, 10, 100, -5));
+        assertFalse(com.skyblockplus.island.OneBlockListener.isInNineSelectGrid(10, 101, -5, 10, 100, -5));
+    }
 }

@@ -13,9 +13,9 @@ import org.bukkit.inventory.ItemStack;
 
 public enum IslandTemplate {
     CLASSIC_OAK(Material.OAK_SAPLING, "templates.classic-name", "templates.classic-lore"),
-    DESERT_OASIS(Material.SANDSTONE, "templates.desert-name", "templates.desert-lore"),
-    TAIGA_PINE(Material.SPRUCE_SAPLING, "templates.taiga-name", "templates.taiga-lore"),
-    ONE_BLOCK(Material.GRASS_BLOCK, "templates.oneblock-name", "templates.oneblock-lore");
+    ONE_BLOCK(Material.GRASS_BLOCK, "templates.oneblock-name", "templates.oneblock-lore"),
+    RANDOM_BLOCK(Material.DEEPSLATE_DIAMOND_ORE, "templates.randomblock-name", "templates.randomblock-lore"),
+    NINE_SELECT_ONE(Material.CRAFTING_TABLE, "templates.nineselect-name", "templates.nineselect-lore");
 
     private final Material icon;
     private final String nameKey;
@@ -52,9 +52,9 @@ public enum IslandTemplate {
         clearArea(world, cx, cy, cz, 8);
         return switch (this) {
             case CLASSIC_OAK -> generateClassic(world, cx, cy, cz, optionalTechGuide);
-            case DESERT_OASIS -> generateDesert(world, cx, cy, cz, optionalTechGuide);
-            case TAIGA_PINE -> generateTaiga(world, cx, cy, cz, optionalTechGuide);
             case ONE_BLOCK -> generateOneBlock(world, cx, cy, cz, optionalTechGuide);
+            case RANDOM_BLOCK -> generateRandomBlock(world, cx, cy, cz, optionalTechGuide);
+            case NINE_SELECT_ONE -> generateNineSelectOne(world, cx, cy, cz, optionalTechGuide);
         };
     }
 
@@ -94,49 +94,51 @@ public enum IslandTemplate {
         return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
     }
 
-    private Location generateDesert(World world, int cx, int cy, int cz, ItemStack guide) {
-        for (int x = cx - 2; x <= cx + 2; x++) {
-            for (int z = cz - 2; z <= cz + 2; z++) {
-                world.getBlockAt(x, cy - 2, z).setType(Material.SANDSTONE, false);
-                world.getBlockAt(x, cy - 1, z).setType(Material.SANDSTONE, false);
-                world.getBlockAt(x, cy, z).setType(Material.SAND, false);
-            }
-        }
-        world.getBlockAt(cx, cy - 3, cz).setType(Material.BEDROCK, false);
-        world.getBlockAt(cx + 2, cy, cz).setType(Material.GRASS_BLOCK, false);
-        world.getBlockAt(cx + 1, cy, cz + 1).setType(Material.WATER, false);
-        world.getBlockAt(cx - 2, cy + 1, cz - 2).setType(Material.CACTUS, false);
-        world.getBlockAt(cx + 2, cy + 1, cz + 1).setType(Material.SUGAR_CANE, false);
-        placeStarterChest(world.getBlockAt(cx - 1, cy + 1, cz), BlockFace.EAST, guide,
-                new ItemStack(Material.OAK_SAPLING, 1), new ItemStack(Material.DEAD_BUSH, 2));
-        return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
-    }
-
-    private Location generateTaiga(World world, int cx, int cy, int cz, ItemStack guide) {
-        for (int x = cx - 2; x <= cx + 2; x++) {
-            for (int z = cz - 2; z <= cz + 2; z++) {
-                world.getBlockAt(x, cy - 2, z).setType(Material.DIRT, false);
-                world.getBlockAt(x, cy - 1, z).setType(Material.DIRT, false);
-                world.getBlockAt(x, cy, z).setType(Material.GRASS_BLOCK, false);
-                if ((x + z) % 2 == 0 && (x != cx || z != cz)) {
-                    world.getBlockAt(x, cy + 1, z).setType(Material.SNOW, false);
-                }
-            }
-        }
-        world.getBlockAt(cx, cy - 3, cz).setType(Material.BEDROCK, false);
-        world.generateTree(new Location(world, cx + 2, cy + 1, cz + 2), TreeType.REDWOOD);
-        world.getBlockAt(cx - 2, cy + 1, cz + 2).setType(Material.SWEET_BERRY_BUSH, false);
-        placeStarterChest(world.getBlockAt(cx - 1, cy + 1, cz - 1), BlockFace.SOUTH, guide,
-                new ItemStack(Material.SPRUCE_SAPLING, 2), new ItemStack(Material.PACKED_ICE, 2));
-        return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
-    }
-
     private Location generateOneBlock(World world, int cx, int cy, int cz, ItemStack guide) {
         world.getBlockAt(cx, cy - 1, cz).setType(Material.BEDROCK, false);
         world.getBlockAt(cx, cy, cz).setType(Material.GRASS_BLOCK, false);
         world.getBlockAt(cx + 1, cy, cz).setType(Material.OAK_PLANKS, false);
         placeStarterChest(world.getBlockAt(cx + 1, cy + 1, cz), BlockFace.WEST, guide,
                 new ItemStack(Material.WOODEN_PICKAXE, 1), new ItemStack(Material.OAK_SAPLING, 1));
+        return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
+    }
+
+    private Location generateRandomBlock(World world, int cx, int cy, int cz, ItemStack guide) {
+        world.getBlockAt(cx, cy - 1, cz).setType(Material.BEDROCK, false);
+        world.getBlockAt(cx, cy, cz).setType(Material.GRASS_BLOCK, false);
+        world.getBlockAt(cx + 1, cy, cz).setType(Material.OAK_PLANKS, false);
+        placeStarterChest(world.getBlockAt(cx + 1, cy + 1, cz), BlockFace.WEST, guide,
+                new ItemStack(Material.WOODEN_PICKAXE, 1), new ItemStack(Material.OAK_SAPLING, 1));
+        return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
+    }
+
+    private Location generateNineSelectOne(World world, int cx, int cy, int cz, ItemStack guide) {
+        // 3x3 Bedrock safety floor beneath the 3x3 changing grid
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                world.getBlockAt(cx + dx, cy - 1, cz + dz).setType(Material.BEDROCK, false);
+                if (dx == 0 && dz == 0) {
+                    world.getBlockAt(cx, cy, cz).setType(Material.GRASS_BLOCK, false);
+                } else {
+                    world.getBlockAt(cx + dx, cy, cz + dz).setType(OneBlockListener.pickRandomBlockMaterial(), false);
+                }
+            }
+        }
+        // Safe side platform with starter chest (outside the 3x3 dynamic grid)
+        world.getBlockAt(cx + 2, cy, cz).setType(Material.OAK_PLANKS, false);
+        Block chestBlock = world.getBlockAt(cx + 2, cy + 1, cz);
+        chestBlock.setType(Material.CHEST, false);
+        if (chestBlock.getBlockData() instanceof Directional dir) {
+            dir.setFacing(BlockFace.WEST);
+            chestBlock.setBlockData(dir, false);
+        }
+        if (chestBlock.getState() instanceof Chest chest) {
+            Inventory inv = chest.getBlockInventory();
+            inv.addItem(new ItemStack(Material.WOODEN_PICKAXE, 1));
+            if (guide != null) {
+                inv.addItem(guide);
+            }
+        }
         return new Location(world, cx + 0.5, cy + 1.1, cz + 0.5, 0f, 0f);
     }
 
