@@ -57,3 +57,6 @@ permissions:
   skyblockplus.admin:
     description: Full SkyBlock+ administration permissions
     default: op
+  skyblockplus.afk.bypass:
+    description: Bypass AFK inactivity kick protection
+    default: op

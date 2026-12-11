@@ -27,6 +27,7 @@ import com.skyblockplus.storage.DatabaseManager;
 import com.skyblockplus.tech.TechListener;
 import com.skyblockplus.tech.TechMachineManager;
 import com.skyblockplus.tech.TechManager;
+import com.skyblockplus.util.AfkManager;
 import com.skyblockplus.util.PerformanceManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -71,6 +72,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
     private GuiListener guiListener;
     private AuthListener authListener;
     private PerformanceManager performanceManager;
+    private AfkManager afkManager;
     private BukkitTask backupTask;
 
     @Override
@@ -125,6 +127,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         this.guiListener = new GuiListener(this, configManager);
         this.authListener = new AuthListener(this, configManager, langManager, authManager, qqBindManager);
         this.performanceManager = new PerformanceManager(this, configManager, langManager);
+        this.afkManager = new AfkManager(this, configManager, langManager);
 
         this.qqBindManager.setOnBoundCallback(uuid -> {
             if (isEnabled()) {
@@ -141,6 +144,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         pm.registerEvents(resourceWorldManager, this);
         pm.registerEvents(guiListener, this);
         pm.registerEvents(performanceManager, this);
+        pm.registerEvents(afkManager, this);
         pm.registerEvents(new IslandProtectionListener(this, configManager, langManager, islandManager), this);
         pm.registerEvents(new OneBlockListener(this, configManager, langManager, islandManager), this);
         pm.registerEvents(new SkillListener(this, skillManager), this);
@@ -160,6 +164,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         this.customEnchantListener.startArmorTask();
         this.scoreboardManager.start();
         this.performanceManager.startTask();
+        this.afkManager.startTask();
         scheduleBackupTask();
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new com.skyblockplus.hook.SkyBlockPlaceholderExpansion(this).register();
@@ -242,6 +247,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         techMachineManager.startTask();
         resourceWorldManager.initAndSchedule();
         performanceManager.startTask();
+        afkManager.startTask();
         scheduleBackupTask();
     }
 
@@ -255,6 +261,7 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
         if (scoreboardManager != null) scoreboardManager.stop();
         if (techMachineManager != null) techMachineManager.stopTask();
         if (performanceManager != null) performanceManager.stopTask();
+        if (afkManager != null) afkManager.stopTask();
         if (backupTask != null) backupTask.cancel();
         if (islandChestManager != null) islandChestManager.saveAll();
         if (databaseManager != null) databaseManager.close();
@@ -292,4 +299,5 @@ public class SkyBlockPlusPlugin extends JavaPlugin {
     public GuiManager getGuiManager() { return guiManager; }
     public GuiListener getGuiListener() { return guiListener; }
     public PerformanceManager getPerformanceManager() { return performanceManager; }
+    public AfkManager getAfkManager() { return afkManager; }
 }

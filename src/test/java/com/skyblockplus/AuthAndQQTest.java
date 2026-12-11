@@ -7,6 +7,7 @@ import com.skyblockplus.island.Island;
 import com.skyblockplus.island.IslandManager;
 import com.skyblockplus.island.IslandTemplate;
 import com.skyblockplus.storage.DatabaseManager;
+import com.skyblockplus.util.AfkManager;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -98,9 +99,27 @@ class AuthAndQQTest {
             assertFalse(yaml.getBoolean("pvp-arena.fair-kit-enabled"));
             assertTrue(yaml.getBoolean("backup.enabled"));
             assertTrue(yaml.getBoolean("performance.clear-drops-enabled"));
+            assertTrue(yaml.getBoolean("afk.enabled"));
+            assertEquals(15, yaml.getInt("afk.timeout-minutes"));
+            assertEquals(60, yaml.getInt("afk.warn-before-seconds"));
+            assertTrue(yaml.getBoolean("afk.bypass-ops"));
         } catch (Exception e) {
             fail(e);
         }
+    }
+
+    @Test
+    void afkStateEvaluationWorksCorrectly() {
+        long timeoutMs = 15L * 60_000L;
+        long warnBeforeMs = 60_000L;
+        assertEquals(AfkManager.AfkState.ACTIVE, AfkManager.evaluateAfkState(0L, timeoutMs, warnBeforeMs));
+        assertEquals(AfkManager.AfkState.ACTIVE, AfkManager.evaluateAfkState(timeoutMs - warnBeforeMs - 1L, timeoutMs, warnBeforeMs));
+        assertEquals(AfkManager.AfkState.WARN, AfkManager.evaluateAfkState(timeoutMs - warnBeforeMs, timeoutMs, warnBeforeMs));
+        assertEquals(AfkManager.AfkState.WARN, AfkManager.evaluateAfkState(timeoutMs - 1L, timeoutMs, warnBeforeMs));
+        assertEquals(AfkManager.AfkState.KICK, AfkManager.evaluateAfkState(timeoutMs, timeoutMs, warnBeforeMs));
+        assertEquals(AfkManager.AfkState.ACTIVE, AfkManager.evaluateAfkState(timeoutMs - 1L, timeoutMs, 0L));
+        // Even if warnBeforeMs >= timeoutMs, never warn immediately on join
+        assertEquals(AfkManager.AfkState.ACTIVE, AfkManager.evaluateAfkState(0L, 60_000L, 60_000L));
     }
 
     private static class FakeConfig extends com.skyblockplus.config.ConfigManager {

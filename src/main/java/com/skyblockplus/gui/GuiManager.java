@@ -1237,7 +1237,9 @@ public class GuiManager {
             new ConfigOption("pvp-arena.fair-kit-enabled", Material.IRON_CHESTPLATE, "PVP 竞技场公平统一装备", "PvP Fair Kit", true, 0, 0, 1, false),
             new ConfigOption("pvp-arena.radius", Material.IRON_BARS, "PVP 竞技场保护半径", "PvP Arena Radius", false, 5, 5, 200, false),
             new ConfigOption("pvp-arena.kill-reward-coins", Material.GOLD_INGOT, "PVP 击杀金币奖励", "PvP Kill Reward Coins", false, 10, 0, 10000, true),
-            new ConfigOption("performance.clear-drops-enabled", Material.HOPPER, "自动定时清理地面掉落物", "Auto Clear Drops", true, 0, 0, 1, false)
+            new ConfigOption("performance.clear-drops-enabled", Material.HOPPER, "自动定时清理地面掉落物", "Auto Clear Drops", true, 0, 0, 1, false),
+            new ConfigOption("afk.enabled", Material.CLOCK, "启用挂机踢出防护", "AFK Kick Protection", true, 0, 0, 1, false),
+            new ConfigOption("afk.timeout-minutes", Material.RED_BED, "挂机超时时间(分钟)", "AFK Timeout (min)", false, 5, 1, 240, false)
     );
 
     // 28. ADMIN LIVE CONFIG GUI

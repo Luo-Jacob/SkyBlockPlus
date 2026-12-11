@@ -731,6 +731,8 @@ messages:
   clearlag-done: "&a🧹 [系统清理] 已清理 &f{0} &a个无主普通掉落物。"
   backup-done: "&a💾 SQLite 数据库已安全备份至: &fbackups/{0}"
   backup-failed: "&c数据库备份失败: &f{0}"
+  afk-warning: "&e⏳ [挂机防护] 你已长时间无操作，若继续挂机将在 &c{0} 秒 &e后被移出服务器！"
+  afk-kick-reason: "&e&l[SkyBlock+ 挂机防护]\n&f长时间挂机，重新加入即可"
   help-header: "&b&l=== SkyBlock+ 帮助菜单 ==="
   help-lines:
     - "&e/is &7- 打开综合主菜单 (或按 Shift+F)"

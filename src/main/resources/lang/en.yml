@@ -731,6 +731,8 @@ messages:
   clearlag-done: "&a🧹 [ClearLag] Cleared &f{0} &aground item drops."
   backup-done: "&a💾 SQLite database backed up to: &fbackups/{0}"
   backup-failed: "&cDatabase backup failed: &f{0}"
+  afk-warning: "&e⏳ [AFK Protection] You have been inactive for a while and will be kicked in &c{0}s &eunless you move or interact!"
+  afk-kick-reason: "&e&l[SkyBlock+ AFK Protection]\n&fKicked for being AFK too long. Simply rejoin anytime!"
   help-header: "&b&l=== SkyBlock+ Help ==="
   help-lines:
     - "&e/is &7- Open Main Hub Menu (or press Shift+F)"

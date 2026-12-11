@@ -34,7 +34,7 @@ An all-in-one SkyBlock plugin for **Paper 26.3 (Java 25)** combining SkyBlock Is
   - **RPG 技能**（采矿、伐木、耕种、战斗、垂钓 5 项技能与被动增益）
   - **12 种自定义附魔**（GUI 消耗金币与水晶附魔）
   - **安全交易与经济**（`/trade` 双向锁定交易 GUI、系统回收市场、玩家拍卖行、每日签到、称号系统、基础实用工具 `/is fly|heal|feed|wb|ec|trash|spawn|back`）
-  - **数据自动备份与性能优化**：内置 SQLite 自动/手动备份（`/is backup`，支持 `VACUUM INTO` 热备份与保留数限制）、掉落物定时清理（`/is clearlag`，自动保护科技与附魔/命名物品）、区块刷怪上限以及主城/PVP 虚空掉线拉回、公平竞技套件与连杀榜 (`/is pvp top`)。
+  - **数据自动备份与性能优化**：内置 SQLite 自动/手动备份（`/is backup`，支持 `VACUUM INTO` 热备份与保留数限制）、掉落物定时清理（`/is clearlag`，自动保护科技与附魔/命名物品）、区块刷怪上限、挂机防踢（默认无操作 `> 15` 分钟自动移出且防挂机水池），以及主城/PVP 虚空掉线拉回、公平竞技套件与连杀榜 (`/is pvp top`)。
 - **管理员实时配置界面 / Admin Live Config GUI**
   - 输入 `/sb config`（或在主菜单顶部打开）即可在线调整开关与数值并实时写回 `config.yml`。
 

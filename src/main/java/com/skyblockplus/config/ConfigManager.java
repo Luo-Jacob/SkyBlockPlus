@@ -173,4 +173,10 @@ public class ConfigManager {
     public boolean isClearDropsEnabled() { return config.getBoolean("performance.clear-drops-enabled", true); }
     public int getClearDropsIntervalMinutes() { return Math.max(1, config.getInt("performance.clear-drops-interval-minutes", 10)); }
     public int getMaxMobsPerChunk() { return Math.max(0, config.getInt("performance.max-mobs-per-chunk", 40)); }
+
+    // AFK Protection
+    public boolean isAfkEnabled() { return config.getBoolean("afk.enabled", true); }
+    public int getAfkTimeoutMinutes() { return Math.max(1, config.getInt("afk.timeout-minutes", 15)); }
+    public int getAfkWarnBeforeSeconds() { return Math.max(0, config.getInt("afk.warn-before-seconds", 60)); }
+    public boolean isAfkBypassOps() { return config.getBoolean("afk.bypass-ops", true); }
 }
