@@ -134,12 +134,17 @@ class EnhancementsTest {
         assertEquals(32, island.getRadius(32));
         assertEquals(64, island.getRadius(32) * 2);
 
-        assertEquals(12, com.skyblockplus.enchants.CustomEnchant.values().length);
+        assertEquals(20, com.skyblockplus.enchants.CustomEnchant.values().length);
         assertTrue(com.skyblockplus.enchants.CustomEnchant.SPEED_BOOTS.isCompatibleName("DIAMOND_BOOTS"));
         assertTrue(com.skyblockplus.enchants.CustomEnchant.NIGHT_VISION.isCompatibleName("NETHERITE_HELMET"));
         assertTrue(com.skyblockplus.enchants.CustomEnchant.HEALTH_BOOST.isCompatibleName("IRON_CHESTPLATE"));
         assertTrue(com.skyblockplus.enchants.CustomEnchant.SNIPER_BOW.isCompatibleName("BOW"));
         assertTrue(com.skyblockplus.enchants.CustomEnchant.VEIN_MINER.isCompatibleName("NETHERITE_PICKAXE"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.WITHER_BLADE.isCompatibleName("NETHERITE_SWORD"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.EXPLOSIVE_ARROW.isCompatibleName("CROSSBOW"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.HASTE_MINER.isCompatibleName("DIAMOND_PICKAXE"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.ABSORPTION_SHIELD.isCompatibleName("NETHERITE_CHESTPLATE"));
+        assertTrue(com.skyblockplus.enchants.CustomEnchant.FEATHER_SPRING.isCompatibleName("DIAMOND_BOOTS"));
     }
 
     @Test

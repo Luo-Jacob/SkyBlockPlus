@@ -20,6 +20,9 @@ import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.world.PortalCreateEvent;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class IslandProtectionListener implements Listener {
@@ -27,6 +30,7 @@ public class IslandProtectionListener implements Listener {
     private final ConfigManager config;
     private final LangManager lang;
     private final IslandManager islands;
+    private final Map<UUID, Long> portalCooldowns = new ConcurrentHashMap<>();
 
     public IslandProtectionListener(SkyBlockPlusPlugin plugin, ConfigManager config, LangManager lang, IslandManager islands) {
         this.plugin = plugin;
@@ -420,41 +424,39 @@ public class IslandProtectionListener implements Listener {
         }
     }
 
-    // Sync Nether/End portal travel to island center in target dimension (respecting Nether > 100 unlock & borders)
+    // Direct safe portal routing for void SkyBlock worlds (avoids vanilla void portal search failure)
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPortal(PlayerPortalEvent event) {
         Player p = event.getPlayer();
         if (!islands.isSkyBlockWorld(p.getWorld())) return;
         Island island = islands.getIslandAt(p.getLocation());
         if (island == null) return;
+
+        if (event.getCause() != PlayerTeleportEvent.TeleportCause.NETHER_PORTAL
+                && event.getCause() != PlayerTeleportEvent.TeleportCause.END_PORTAL) {
+            return;
+        }
+        event.setCancelled(true);
+
+        long now = System.currentTimeMillis();
+        Long last = portalCooldowns.get(p.getUniqueId());
+        if (last != null && now - last < 3000L) {
+            return;
+        }
+        portalCooldowns.put(p.getUniqueId(), now);
+
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL) {
-            World nether = Bukkit.getWorld(config.getNetherName());
-            if (nether != null && !p.getWorld().equals(nether)) {
-                int req = config.getNetherUnlockLevel();
-                if (island.getLevel() < req && !p.hasPermission("skyblockplus.admin")) {
-                    event.setCancelled(true);
-                    lang.sendMessage(p, "messages.nether-locked-level", req, island.getLevel());
-                    return;
-                }
-                event.setTo(new Location(nether, island.getCenterX() + 0.5, config.getSpawnY() + 1.1, island.getCenterZ() + 0.5));
+            if (p.getWorld().getName().equalsIgnoreCase(config.getNetherName())) {
+                Bukkit.getScheduler().runTask(plugin, () -> islands.teleportHome(p, island));
             } else {
-                World ow = Bukkit.getWorld(config.getOverworldName());
-                if (ow != null) {
-                    event.setTo(new Location(ow, island.getCenterX() + 0.5, config.getSpawnY() + 1.1, island.getCenterZ() + 0.5));
-                }
+                Bukkit.getScheduler().runTask(plugin, () -> islands.teleportNether(p, island));
             }
-            Bukkit.getScheduler().runTask(plugin, () -> islands.syncPlayerWorldBorder(p, island));
-        } else if (event.getCause() == PlayerTeleportEvent.TeleportCause.END_PORTAL) {
-            World end = Bukkit.getWorld(config.getEndName());
-            if (end != null && !p.getWorld().equals(end)) {
-                event.setTo(new Location(end, island.getCenterX() + 0.5, config.getSpawnY() + 1.1, island.getCenterZ() + 0.5));
+        } else {
+            if (p.getWorld().getName().equalsIgnoreCase(config.getEndName())) {
+                Bukkit.getScheduler().runTask(plugin, () -> islands.teleportHome(p, island));
             } else {
-                World ow = Bukkit.getWorld(config.getOverworldName());
-                if (ow != null) {
-                    event.setTo(new Location(ow, island.getCenterX() + 0.5, config.getSpawnY() + 1.1, island.getCenterZ() + 0.5));
-                }
+                Bukkit.getScheduler().runTask(plugin, () -> islands.teleportEnd(p, island));
             }
-            Bukkit.getScheduler().runTask(plugin, () -> islands.syncPlayerWorldBorder(p, island));
         }
     }
 

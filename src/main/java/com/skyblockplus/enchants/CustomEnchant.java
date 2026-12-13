@@ -14,7 +14,16 @@ public enum CustomEnchant {
     NIGHT_VISION(Material.GOLDEN_CARROT, 1, 350.0, 2, Target.HELMET),
     HEALTH_BOOST(Material.GOLDEN_APPLE, 3, 700.0, 3, Target.CHESTPLATE),
     FROST_ASPECT(Material.BLUE_ICE, 2, 550.0, 3, Target.WEAPON),
-    SNIPER_BOW(Material.ARROW, 3, 600.0, 3, Target.BOW);
+    SNIPER_BOW(Material.ARROW, 3, 600.0, 3, Target.BOW),
+    // High-tier Endgame Enchants
+    WITHER_BLADE(Material.WITHER_SKELETON_SKULL, 3, 900.0, 4, Target.WEAPON),
+    CRITICAL_STRIKE(Material.NETHERITE_SWORD, 3, 1000.0, 5, Target.WEAPON),
+    EXECUTE(Material.NETHERITE_AXE, 3, 1100.0, 5, Target.WEAPON),
+    VAMPIRE_ARROW(Material.GHAST_TEAR, 3, 850.0, 4, Target.BOW),
+    EXPLOSIVE_ARROW(Material.TNT, 2, 1200.0, 6, Target.BOW),
+    HASTE_MINER(Material.GOLDEN_PICKAXE, 2, 950.0, 4, Target.DIGGER),
+    ABSORPTION_SHIELD(Material.TOTEM_OF_UNDYING, 3, 1200.0, 6, Target.CHESTPLATE),
+    FEATHER_SPRING(Material.RABBIT_FOOT, 2, 750.0, 3, Target.BOOTS);
 
     public enum Target {
         DIGGER,
@@ -88,6 +97,14 @@ public enum CustomEnchant {
             case HEALTH_BOOST -> zh ? "穿戴胸甲常驻获得生命提升 (+4血/级)" : "Passive Health Boost (+2 hearts/lv) on chestplate";
             case FROST_ASPECT -> zh ? "攻击附加缓慢 II 冰霜减速效果" : "Applies Slowness II (3s) to targets on hit";
             case SNIPER_BOW -> zh ? "弓箭远程命中额外提升 +15%/级 伤害" : "Deals +15%/lv bonus projectile damage";
+            case WITHER_BLADE -> zh ? "攻击有概率赋予目标凋零效果造成持续伤害" : "Chance to inflict Wither II on hit";
+            case CRITICAL_STRIKE -> zh ? "攻击有概率触发 1.5 倍致命暴击伤害" : "Chance to deal 1.5x Critical Strike damage";
+            case EXECUTE -> zh ? "攻击生命值低于 35% 的目标时造成额外 +20%/级 斩杀伤害" : "Deals +20%/lv bonus damage to targets below 35% HP";
+            case VAMPIRE_ARROW -> zh ? "弓箭命中敌人时为自身回复生命值 (+1血/级)" : "Restores health (+0.5 hearts/lv) on projectile hit";
+            case EXPLOSIVE_ARROW -> zh ? "箭矢命中概率引爆不破坏方块的范围冲击波伤害" : "Chance to trigger a block-safe AoE blast on hit";
+            case HASTE_MINER -> zh ? "使用挖掘工具时赋予急迫 I/II 极速挖掘增益" : "Grants Haste I/II while mining blocks";
+            case ABSORPTION_SHIELD -> zh ? "穿戴胸甲常驻周期性获得伤害吸收护盾" : "Periodically grants golden Absorption shield hearts";
+            case FEATHER_SPRING -> zh ? "穿戴靴子获得跳跃提升并减免高达 70% 摔落伤害" : "Grants Jump Boost & reduces fall damage up to 70%";
         };
     }
 

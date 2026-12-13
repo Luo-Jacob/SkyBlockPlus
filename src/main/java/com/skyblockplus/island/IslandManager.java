@@ -449,7 +449,12 @@ public class IslandManager {
             return false;
         }
         World nether = ensureWorld(config.getNetherName(), World.Environment.NETHER);
-        if (nether == null) return false;
+        if (nether == null) {
+            plugin.getLogger().warning("Cannot open Island Nether '" + config.getNetherName()
+                    + "' — check that allow-nether=true is enabled in server.properties.");
+            lang.sendMessage(player, "messages.nether-disabled-server");
+            return false;
+        }
         if (nether.getBlockAt(island.getCenterX(), config.getSpawnY(), island.getCenterZ()).getType().isAir()) {
             island.getTemplate().generateNetherPlatform(nether, island.getCenterX(), config.getSpawnY(), island.getCenterZ());
         }
@@ -461,6 +466,31 @@ public class IslandManager {
         syncPlayerWorldBorder(player, island);
         updateFlightForPlayer(player, island);
         lang.sendMessage(player, "messages.nether-teleported");
+        return true;
+    }
+
+    public boolean teleportEnd(Player player, Island island) {
+        if (island == null) {
+            lang.sendMessage(player, "messages.island-none");
+            return false;
+        }
+        World end = ensureWorld(config.getEndName(), World.Environment.THE_END);
+        if (end == null) {
+            plugin.getLogger().warning("Cannot open Island End '" + config.getEndName()
+                    + "' — check that allow-end=true is enabled in bukkit.yml.");
+            lang.sendMessage(player, "messages.end-disabled-server");
+            return false;
+        }
+        if (end.getBlockAt(island.getCenterX(), config.getSpawnY(), island.getCenterZ()).getType().isAir()) {
+            island.getTemplate().generateEndPlatform(end, island.getCenterX(), config.getSpawnY(), island.getCenterZ());
+        }
+        if (plugin.getUtilityManager() != null) {
+            plugin.getUtilityManager().recordBackLocation(player);
+        }
+        Location target = new Location(end, island.getCenterX() + 0.5, config.getSpawnY() + 1.1, island.getCenterZ() + 0.5);
+        player.teleport(target);
+        syncPlayerWorldBorder(player, island);
+        updateFlightForPlayer(player, island);
         return true;
     }
 
