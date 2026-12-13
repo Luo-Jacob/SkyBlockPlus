@@ -431,7 +431,7 @@ public class IslandProtectionListener implements Listener {
             World nether = Bukkit.getWorld(config.getNetherName());
             if (nether != null && !p.getWorld().equals(nether)) {
                 int req = config.getNetherUnlockLevel();
-                if (island.getLevel() <= req && !p.hasPermission("skyblockplus.admin")) {
+                if (island.getLevel() < req && !p.hasPermission("skyblockplus.admin")) {
                     event.setCancelled(true);
                     lang.sendMessage(p, "messages.nether-locked-level", req, island.getLevel());
                     return;

@@ -79,7 +79,7 @@ public class ResourceWorldManager implements Listener {
         Island island = plugin.getIslandManager().getIsland(player);
         int req = config.getResourceWorldRequiredLevel();
         int current = island != null ? island.getLevel() : 0;
-        if (island == null || (current <= req && !player.hasPermission("skyblockplus.admin"))) {
+        if (island == null || (current < req && !player.hasPermission("skyblockplus.admin"))) {
             lang.sendMessage(player, "messages.resource-locked-level", req, current);
             return;
         }

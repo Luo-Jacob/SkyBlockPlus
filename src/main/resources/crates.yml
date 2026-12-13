@@ -9,34 +9,87 @@ crates:
         name_zh: "&6300 金币"
         name_en: "&6300 Coins"
         icon: GOLD_NUGGET
-        weight: 30
+        weight: 22
         coins: 300.0
       r2:
-        name_zh: "&f铁锭 × 16"
-        name_en: "&f16x Iron Ingot"
-        icon: IRON_INGOT
-        weight: 25
-        item: IRON_INGOT
-        amount: 16
+        name_zh: "&6500 金币"
+        name_en: "&6500 Coins"
+        icon: GOLD_INGOT
+        weight: 12
+        coins: 500.0
       r3:
-        name_zh: "&a骨粉 × 16"
-        name_en: "&a16x Bone Meal"
-        icon: BONE_MEAL
-        weight: 20
-        item: BONE_MEAL
-        amount: 16
-      r4:
         name_zh: "&b3 水晶"
         name_en: "&b3 Crystals"
         icon: AMETHYST_SHARD
-        weight: 15
+        weight: 14
         crystals: 3
+      r4:
+        name_zh: "&b5 水晶"
+        name_en: "&b5 Crystals"
+        icon: AMETHYST_CLUSTER
+        weight: 8
+        crystals: 5
       r5:
+        name_zh: "&f铁锭 × 16"
+        name_en: "&f16x Iron Ingot"
+        icon: IRON_INGOT
+        weight: 16
+        item: IRON_INGOT
+        amount: 16
+      r6:
+        name_zh: "&6铜锭 × 24"
+        name_en: "&624x Copper Ingot"
+        icon: COPPER_INGOT
+        weight: 14
+        item: COPPER_INGOT
+        amount: 24
+      r7:
+        name_zh: "&8煤炭 × 24"
+        name_en: "&824x Coal"
+        icon: COAL
+        weight: 14
+        item: COAL
+        amount: 24
+      r8:
+        name_zh: "&a骨粉 × 16"
+        name_en: "&a16x Bone Meal"
+        icon: BONE_MEAL
+        weight: 14
+        item: BONE_MEAL
+        amount: 16
+      r9:
+        name_zh: "&e金胡萝卜 × 16"
+        name_en: "&e16x Golden Carrot"
+        icon: GOLDEN_CARROT
+        weight: 12
+        item: GOLDEN_CARROT
+        amount: 16
+      r10:
+        name_zh: "&a橡木原木 × 24"
+        name_en: "&a24x Oak Log"
+        icon: OAK_LOG
+        weight: 12
+        item: OAK_LOG
+        amount: 24
+      r11:
+        name_zh: "&e附魔之瓶 × 8"
+        name_en: "&e8x Bottle o' Enchanting"
+        icon: EXPERIENCE_BOTTLE
+        weight: 10
+        item: EXPERIENCE_BOTTLE
+        amount: 8
+      r12:
         name_zh: "&7科技磨石机"
         name_en: "&7SkyTech Grind Stone"
         icon: GRINDSTONE
-        weight: 10
+        weight: 8
         tech_id: GRIND_STONE
+      r13:
+        name_zh: "&a基础出售魔杖"
+        name_en: "&aBasic Sell Wand"
+        icon: STICK
+        weight: 6
+        tech_id: SELL_WAND_BASIC
   RARE:
     coin-cost: 600.0
     crystal-cost: 5
@@ -45,39 +98,105 @@ crates:
         name_zh: "&61000 金币"
         name_en: "&61000 Coins"
         icon: GOLD_INGOT
-        weight: 25
+        weight: 18
         coins: 1000.0
       r2:
+        name_zh: "&61600 金币"
+        name_en: "&61600 Coins"
+        icon: GOLD_BLOCK
+        weight: 10
+        coins: 1600.0
+      r3:
         name_zh: "&b8 水晶"
         name_en: "&b8 Crystals"
         icon: AMETHYST_CLUSTER
-        weight: 20
+        weight: 15
         crystals: 8
-      r3:
+      r4:
+        name_zh: "&b12 水晶"
+        name_en: "&b12 Crystals"
+        icon: AMETHYST_BLOCK
+        weight: 9
+        crystals: 12
+      r5:
         name_zh: "&b钻石 × 6"
         name_en: "&b6x Diamond"
         icon: DIAMOND
-        weight: 20
+        weight: 14
         item: DIAMOND
         amount: 6
-      r4:
+      r6:
+        name_zh: "&a绿宝石 × 10"
+        name_en: "&a10x Emerald"
+        icon: EMERALD
+        weight: 12
+        item: EMERALD
+        amount: 10
+      r7:
+        name_zh: "&6金锭 × 16"
+        name_en: "&616x Gold Ingot"
+        icon: GOLD_INGOT
+        weight: 12
+        item: GOLD_INGOT
+        amount: 16
+      r8:
+        name_zh: "&e金苹果 × 4"
+        name_en: "&e4x Golden Apple"
+        icon: GOLDEN_APPLE
+        weight: 10
+        item: GOLDEN_APPLE
+        amount: 4
+      r9:
+        name_zh: "&3末影珍珠 × 8"
+        name_en: "&38x Ender Pearl"
+        icon: ENDER_PEARL
+        weight: 10
+        item: ENDER_PEARL
+        amount: 8
+      r10:
+        name_zh: "&6烈焰棒 × 4"
+        name_en: "&64x Blaze Rod"
+        icon: BLAZE_ROD
+        weight: 8
+        item: BLAZE_ROD
+        amount: 4
+      r11:
+        name_zh: "&7漏斗 × 2"
+        name_en: "&72x Hopper"
+        icon: HOPPER
+        weight: 9
+        item: HOPPER
+        amount: 2
+      r12:
         name_zh: "&a连锁伐木斧"
         name_en: "&aSkyTech Lumber Axe"
         icon: DIAMOND_AXE
-        weight: 15
+        weight: 9
         tech_id: LUMBER_AXE
-      r5:
+      r13:
         name_zh: "&b疾风护身符"
         name_en: "&bTalisman of Speed"
         icon: FEATHER
-        weight: 12
+        weight: 8
         tech_id: TALISMAN_SPEED
-      r6:
+      r14:
         name_zh: "&b太阳能发电机"
         name_en: "&bSolar Generator"
         icon: DAYLIGHT_DETECTOR
-        weight: 8
+        weight: 7
         tech_id: SOLAR_GENERATOR
+      r15:
+        name_zh: "&a小型科技背包"
+        name_en: "&aSmall SkyTech Backpack"
+        icon: CHEST
+        weight: 7
+        tech_id: SMALL_BACKPACK
+      r16:
+        name_zh: "&6黄金出售魔杖"
+        name_en: "&6Golden Sell Wand"
+        icon: BLAZE_ROD
+        weight: 6
+        tech_id: SELL_WAND_GOLD
   EPIC:
     coin-cost: 1500.0
     crystal-cost: 12
@@ -86,36 +205,108 @@ crates:
         name_zh: "&63000 金币"
         name_en: "&63000 Coins"
         icon: GOLD_BLOCK
-        weight: 20
+        weight: 14
         coins: 3000.0
       r2:
+        name_zh: "&65000 金币"
+        name_en: "&65000 Coins"
+        icon: RAW_GOLD_BLOCK
+        weight: 8
+        coins: 5000.0
+      r3:
         name_zh: "&b20 水晶"
         name_en: "&b20 Crystals"
         icon: AMETHYST_CLUSTER
-        weight: 20
+        weight: 14
         crystals: 20
-      r3:
+      r4:
+        name_zh: "&b35 水晶"
+        name_en: "&b35 Crystals"
+        icon: AMETHYST_BLOCK
+        weight: 7
+        crystals: 35
+      r5:
         name_zh: "&d下界合金锭 × 2"
         name_en: "&d2x Netherite Ingot"
         icon: NETHERITE_INGOT
-        weight: 15
+        weight: 10
         item: NETHERITE_INGOT
         amount: 2
-      r4:
+      r6:
+        name_zh: "&5远古残骸 × 3"
+        name_en: "&53x Ancient Debris"
+        icon: ANCIENT_DEBRIS
+        weight: 9
+        item: ANCIENT_DEBRIS
+        amount: 3
+      r7:
+        name_zh: "&d附魔金苹果 × 1"
+        name_en: "&d1x Enchanted Golden Apple"
+        icon: ENCHANTED_GOLDEN_APPLE
+        weight: 6
+        item: ENCHANTED_GOLDEN_APPLE
+        amount: 1
+      r8:
+        name_zh: "&f下界之星 × 1"
+        name_en: "&f1x Nether Star"
+        icon: NETHER_STAR
+        weight: 7
+        item: NETHER_STAR
+        amount: 1
+      r9:
+        name_zh: "&b鞘翅 × 1"
+        name_en: "&b1x Elytra"
+        icon: ELYTRA
+        weight: 5
+        item: ELYTRA
+        amount: 1
+      r10:
+        name_zh: "&e不死图腾 × 1"
+        name_en: "&e1x Totem of Undying"
+        icon: TOTEM_OF_UNDYING
+        weight: 8
+        item: TOTEM_OF_UNDYING
+        amount: 1
+      r11:
+        name_zh: "&d潜影盒 × 1"
+        name_en: "&d1x Shulker Box"
+        icon: SHULKER_BOX
+        weight: 9
+        item: SHULKER_BOX
+        amount: 1
+      r12:
         name_zh: "&c爆破 3×3 镐"
         name_en: "&cExplosive Pickaxe"
         icon: NETHERITE_PICKAXE
-        weight: 15
+        weight: 9
         tech_id: EXPLOSIVE_PICKAXE
-      r5:
+      r13:
         name_zh: "&b自动刷石矿机"
         name_en: "&bAuto-Cobble Ore Miner"
         icon: OBSERVER
-        weight: 15
+        weight: 9
         tech_id: AUTO_COBBLE_MINER
-      r6:
+      r14:
         name_zh: "&d大型科技背包 (36格)"
         name_en: "&dLarge Backpack (36 slots)"
         icon: ENDER_CHEST
-        weight: 15
+        weight: 9
         tech_id: LARGE_BACKPACK
+      r15:
+        name_zh: "&b区块漏斗"
+        name_en: "&bChunk Hopper"
+        icon: HOPPER
+        weight: 7
+        tech_id: CHUNK_HOPPER
+      r16:
+        name_zh: "&6自动售卖箱"
+        name_en: "&6Auto-Sell Chest"
+        icon: BARREL
+        weight: 7
+        tech_id: AUTO_SELL_CHEST
+      r17:
+        name_zh: "&d神话出售魔杖"
+        name_en: "&dMythic Sell Wand"
+        icon: END_ROD
+        weight: 6
+        tech_id: SELL_WAND_MYTHIC

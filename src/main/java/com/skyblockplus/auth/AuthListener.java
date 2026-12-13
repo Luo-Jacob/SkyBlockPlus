@@ -102,9 +102,11 @@ public class AuthListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         Player p = event.getPlayer();
+        boolean inUnusedDefaultWorld = !"world".equalsIgnoreCase(config.getLobbyWorld())
+                && "world".equalsIgnoreCase(p.getWorld().getName());
         boolean shouldTeleportLobby = config.isLobbyTeleportFirstJoin()
                 && (!config.isTeleportOnlyFirstJoin() || !p.hasPlayedBefore());
-        if ((shouldTeleportLobby || qq.isWaitingInLobby(p.getUniqueId())) && plugin.getLobbyManager() != null) {
+        if ((shouldTeleportLobby || inUnusedDefaultWorld || qq.isWaitingInLobby(p.getUniqueId())) && plugin.getLobbyManager() != null) {
             plugin.getLobbyManager().teleportLobby(p);
         }
 

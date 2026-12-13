@@ -30,9 +30,17 @@ class EnhancementsTest {
 
             assertNotNull(shop.getConfigurationSection("items"));
             assertTrue(shop.getConfigurationSection("items").getKeys(false).size() >= 20);
-            assertNotNull(crates.getConfigurationSection("crates.COMMON.rewards"));
-            assertNotNull(crates.getConfigurationSection("crates.RARE.rewards"));
-            assertNotNull(crates.getConfigurationSection("crates.EPIC.rewards"));
+            for (String tier : new String[]{"COMMON", "RARE", "EPIC"}) {
+                var sec = crates.getConfigurationSection("crates." + tier + ".rewards");
+                assertNotNull(sec);
+                assertTrue(sec.getKeys(false).size() >= 12, tier + " crate must have >= 12 rewards");
+                for (String rk : sec.getKeys(false)) {
+                    String tid = sec.getString(rk + ".tech_id");
+                    if (tid != null && !tid.isEmpty()) {
+                        assertNotNull(com.skyblockplus.tech.TechRegistry.get(tid), "Unknown tech_id in crates.yml: " + tid);
+                    }
+                }
+            }
         }
     }
 

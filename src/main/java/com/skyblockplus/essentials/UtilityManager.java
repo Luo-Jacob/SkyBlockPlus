@@ -72,8 +72,13 @@ public class UtilityManager {
 
     public void teleportSpawn(Player player) {
         recordBackLocation(player);
-        World main = Bukkit.getWorlds().get(0);
-        player.teleport(main.getSpawnLocation());
+        player.setWorldBorder(null);
+        if (plugin.getLobbyManager() != null && plugin.getLobbyManager().getLobbySpawn() != null) {
+            plugin.getLobbyManager().teleportLobby(player);
+        } else {
+            World main = Bukkit.getWorlds().get(0);
+            player.teleport(main.getSpawnLocation());
+        }
         lang.sendMessage(player, "messages.spawn-teleported");
     }
 

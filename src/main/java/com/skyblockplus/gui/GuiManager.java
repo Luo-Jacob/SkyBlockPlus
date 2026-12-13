@@ -344,7 +344,7 @@ public class GuiManager {
         gui.setItem(37, new ItemBuilder(Material.OBSIDIAN)
                 .name(lang, lang.format(player, "panel.nether"))
                 .lore(lang, lang.formatList(player, "panel.nether-lore", config.getNetherUnlockLevel(), island.getLevel()))
-                .glow(island.getLevel() > config.getNetherUnlockLevel())
+                .glow(island.getLevel() >= config.getNetherUnlockLevel())
                 .build(), e -> {
             player.closeInventory();
             plugin.getIslandManager().teleportNether(player, island);
@@ -354,7 +354,7 @@ public class GuiManager {
         gui.setItem(38, new ItemBuilder(Material.END_PORTAL_FRAME)
                 .name(lang, lang.format(player, "panel.claim-end"))
                 .lore(lang, lang.formatList(player, "panel.claim-end-lore", config.getEndPortalUnlockLevel(), island.getLevel(), claimedStatus))
-                .glow(island.getLevel() > config.getEndPortalUnlockLevel() && !island.isEndPortalClaimed())
+                .glow(island.getLevel() >= config.getEndPortalUnlockLevel() && !island.isEndPortalClaimed())
                 .build(), e -> {
             plugin.getIslandManager().claimEndPortalFrames(player, island);
             openIslandPanel(player);

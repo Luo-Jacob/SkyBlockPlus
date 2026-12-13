@@ -444,12 +444,15 @@ public class IslandManager {
             return false;
         }
         int req = config.getNetherUnlockLevel();
-        if (island.getLevel() <= req && !player.hasPermission("skyblockplus.admin")) {
+        if (island.getLevel() < req && !player.hasPermission("skyblockplus.admin")) {
             lang.sendMessage(player, "messages.nether-locked-level", req, island.getLevel());
             return false;
         }
         World nether = ensureWorld(config.getNetherName(), World.Environment.NETHER);
         if (nether == null) return false;
+        if (nether.getBlockAt(island.getCenterX(), config.getSpawnY(), island.getCenterZ()).getType().isAir()) {
+            island.getTemplate().generateNetherPlatform(nether, island.getCenterX(), config.getSpawnY(), island.getCenterZ());
+        }
         if (plugin.getUtilityManager() != null) {
             plugin.getUtilityManager().recordBackLocation(player);
         }
@@ -471,7 +474,7 @@ public class IslandManager {
             return false;
         }
         int req = config.getEndPortalUnlockLevel();
-        if (island.getLevel() <= req && !player.hasPermission("skyblockplus.admin")) {
+        if (island.getLevel() < req && !player.hasPermission("skyblockplus.admin")) {
             lang.sendMessage(player, "messages.end-portal-locked-level", req, island.getLevel());
             return false;
         }
@@ -914,7 +917,11 @@ public class IslandManager {
         }
         Island at = getIslandAt(target.getLocation());
         if (at != null && at.getId() == island.getId()) {
-            target.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+            if (plugin.getLobbyManager() != null) {
+                plugin.getLobbyManager().teleportLobby(target);
+            } else {
+                target.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+            }
         }
         lang.sendMessage(actor, "messages.island-banned", target.getName());
     }
